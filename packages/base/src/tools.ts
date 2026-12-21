@@ -325,3 +325,7 @@ export async function requestAPI<T>(
 
   return data;
 }
+
+export const isJupyterLite = () => {
+  return document.querySelectorAll('[data-jupyter-lite-root]')[0] !== undefined;
+};

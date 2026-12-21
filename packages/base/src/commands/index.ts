@@ -35,6 +35,7 @@ import {
   extrusionIcon,
   filletIcon,
   intersectionIcon,
+  isJupyterLite,
   pencilSolidIcon,
   requestAPI,
   sphereIcon,
@@ -817,8 +818,12 @@ export function addCommands(
 
   commands.addCommand(CommandIDs.exportJcad, {
     label: trans.__('Export to .jcad'),
+    isVisible: () => !isJupyterLite(),
     isEnabled: () => {
-      return Boolean(tracker.currentWidget?.model?.sharedModel?.toJcadEndpoint);
+      return (
+        !isJupyterLite() &&
+        Boolean(tracker.currentWidget?.model?.sharedModel?.toJcadEndpoint)
+      );
     },
     iconClass: 'fa fa-file-export',
     describedBy: { args: { type: 'object', properties: {} } },
