@@ -59,7 +59,10 @@ export class OccParser {
   }
 
   private _shouldComputeEdge(obj: IJCadObject): boolean {
-    if (obj.shape === 'Part::Any' && obj.parameters?.Type === 'STL') {
+    if (
+      obj.shape === 'Part::Any' &&
+      obj.parameters?.Type.toLowerCase() === 'stl'
+    ) {
       return false;
     }
     return true;

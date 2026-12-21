@@ -259,7 +259,7 @@ class CadDocument(CommWidget):
             "name": shape_name,
             "parameters": {
                 "Content": data,
-                "Type": "STEP",
+                "Type": "step",
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
