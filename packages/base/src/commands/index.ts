@@ -208,17 +208,25 @@ const EXPORT_FORM = {
       )
     };
   },
-  syncData: (model: IJupyterCadModel) => {
-    return (props: IDict) => {
+  syncData: (model: IJupyterCadModel, commands: CommandRegistry) => {
+    return async (props: IDict) => {
       const endpoint = model.sharedModel?.toJcadEndpoint;
       if (!endpoint) {
         showErrorMessage('Error', 'Missing endpoint.');
         return;
       }
       const { Name } = props;
-      requestAPI<{ done: boolean }>(endpoint, {
-        method: 'POST',
-        body: JSON.stringify({ path: model.filePath, newName: Name })
+      try {
+        await requestAPI<{ done: boolean }>(endpoint, {
+          method: 'POST',
+          body: JSON.stringify({ path: model.filePath, newName: Name })
+        });
+      } catch (error) {
+        showErrorMessage('Failed to export to .jcad', error as Error);
+        return;
+      }
+      await commands.execute('docmanager:open', {
+        path: PathExt.join(PathExt.dirname(model.filePath), Name)
       });
     };
   }
@@ -826,7 +834,7 @@ export function addCommands(
         title: EXPORT_FORM.title,
         schema: EXPORT_FORM.schema,
         sourceData: EXPORT_FORM.default(tracker.currentWidget?.model),
-        syncData: EXPORT_FORM.syncData(tracker.currentWidget?.model),
+        syncData: EXPORT_FORM.syncData(current.model, commands),
         cancelButton: true
       });
       await dialog.launch();
