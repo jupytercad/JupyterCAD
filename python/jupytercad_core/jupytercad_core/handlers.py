@@ -13,8 +13,7 @@ class JCadExportHandler(APIHandler):
     def post(self):
         body = self.get_json_body()
 
-        # Get filename removing the drive prefix
-        file_name = body["path"].split(":")[1]
+        file_name = body["path"]
         export_name = body["newName"]
 
         root_dir = Path(self.contents_manager.root_dir).resolve()
