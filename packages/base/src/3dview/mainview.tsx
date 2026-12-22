@@ -1105,6 +1105,7 @@ export class MainView extends React.Component<IProps, IStates> {
     } else {
       const { left, right, top, bottom } = this._camera;
       this._camera.zoom = Math.min(right - left, top - bottom) / (2 * radius);
+      this._camera.far = Math.max(this._camera.far, 2 * distance);
       this._camera.updateProjectionMatrix();
     }
 
