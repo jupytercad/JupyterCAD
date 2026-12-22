@@ -19,7 +19,6 @@ import { JSONObject } from '@lumino/coreutils';
 import { Menu } from '@lumino/widgets';
 import { v4 as uuid } from 'uuid';
 
-import { DEFAULT_MESH_COLOR } from '../3dview/helpers';
 import { FormDialog } from '../formdialog';
 import keybindings from '../keybindings.json';
 import { SketcherDialog } from '../sketcher/sketcherdialog';
@@ -56,6 +55,7 @@ import {
   ShapeOperationCommandMap
 } from './operationcommands';
 import {
+  DEFAULT_COLOR,
   getSelectedEdges,
   getSelectedMeshName,
   getSelectedObject,
@@ -79,7 +79,7 @@ const OPERATORS = {
         Base: baseName,
         Tool: sel1 || objects[1].name || '',
         Refine: false,
-        Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Color: baseModel?.parameters?.Color || DEFAULT_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -99,8 +99,8 @@ const OPERATORS = {
         Dir: [0, 0, 1],
         LengthFwd: 10,
         LengthRev: 0,
-        Solid: false,
-        Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Solid: true,
+        Color: baseModel?.parameters?.Color || DEFAULT_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -125,7 +125,7 @@ const OPERATORS = {
         Name: newName('Union', model),
         Shapes: baseShapes,
         Refine: false,
-        Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Color: baseModel?.parameters?.Color || DEFAULT_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -144,7 +144,7 @@ const OPERATORS = {
         Name: newName('Intersection', model),
         Shapes: [baseName, sel1 || objects[1].name || ''],
         Refine: false,
-        Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Color: baseModel?.parameters?.Color || DEFAULT_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -162,7 +162,7 @@ const OPERATORS = {
         Base: baseName,
         Edge: selectedEdges?.edgeIndices || [],
         Dist: 0.2,
-        Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Color: baseModel?.parameters?.Color || DEFAULT_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -180,7 +180,7 @@ const OPERATORS = {
         Base: baseName,
         Edge: sel?.edgeIndices || [],
         Radius: 0.2,
-        Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Color: baseModel?.parameters?.Color || DEFAULT_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
