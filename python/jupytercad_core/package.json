@@ -71,11 +71,11 @@
     "util": "^0.12.5"
   },
   "devDependencies": {
-    "@jupyterlab/builder": "^4.5",
+    "@jupyter/builder": "^1.2.2",
+    "@rspack/core": "^2.3.4",
     "@types/json-schema": "^7.0.11",
     "@types/react": "^18.0.26",
     "@types/react-addons-linked-state-mixin": "^0.14.22",
-    "copy-webpack-plugin": "^10.0.0",
     "css-loader": "^6.7.1",
     "mkdirp": "^1.0.3",
     "npm-run-all": "^4.1.5",
