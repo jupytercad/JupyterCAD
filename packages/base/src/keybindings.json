@@ -105,6 +105,11 @@
     "selector": ".data-jcad-keybinding"
   },
   {
+    "command": "jupytercad:fitView",
+    "keys": ["Alt F"],
+    "selector": ".data-jcad-keybinding"
+  },
+  {
     "command": "jupytercad:updateAxes",
     "keys": ["Alt A"],
     "selector": ".data-jcad-keybinding"
