@@ -8,6 +8,7 @@ import {
   IJupyterCadModel,
   IMainMessage,
   IPostOperatorInput,
+  IParsedShape,
   IPostResult,
   JCadWorkerSupportedFormat,
   IDryRunResponsePayload,
@@ -15,7 +16,7 @@ import {
   WorkerAction,
   IJCadContent
 } from '@jupytercad/schema';
-import { showErrorMessage } from '@jupyterlab/apputils';
+import { Notification, showErrorMessage } from '@jupyterlab/apputils';
 import { ObservableMap } from '@jupyterlab/observables';
 import {
   JSONObject,
@@ -128,6 +129,7 @@ export class MainViewModel implements IDisposable {
           }
         });
 
+        this._warnOnChangedEdges(result);
         if (this._firstRender) {
           const postShapes = this._jcadModel.sharedModel
             .outputs as any as IDict<IPostResult>;
@@ -166,6 +168,37 @@ export class MainViewModel implements IDisposable {
           }
         });
       }
+    }
+  }
+
+  /**
+   * Fillets and chamfers store the position of their edges in the list of
+   * edges of the base object, so they can jump when that list changes.
+   */
+  private _warnOnChangedEdges(shapes: IDict<IParsedShape>): void {
+    const changed = Object.values(shapes)
+      .filter(({ jcObject }) => {
+        const base = jcObject.parameters?.Base;
+        return (
+          ['Part::Fillet', 'Part::Chamfer'].includes(jcObject.shape ?? '') &&
+          jcObject.name in this._edgeCounts &&
+          base in this._edgeCounts &&
+          shapes[base]?.edgeList.length !== this._edgeCounts[base]
+        );
+      })
+      .map(({ jcObject }) => jcObject.name);
+
+    this._edgeCounts = Object.fromEntries(
+      Object.entries(shapes).map(([name, shape]) => [
+        name,
+        shape.edgeList.length
+      ])
+    );
+    if (changed.length) {
+      Notification.warning(
+        `The base shape has changed. Check the edges of ${changed.join(', ')}.`,
+        { autoClose: 5000 }
+      );
     }
   }
 
@@ -322,6 +355,7 @@ export class MainViewModel implements IDisposable {
   private _worker: IJCadWorker;
   private _postWorkerId: Map<string, IJCadWorker> = new Map();
   private _firstRender = true;
+  private _edgeCounts: IDict<number> = {};
   private _id: string;
   private _renderSignal = new Signal<
     this,
