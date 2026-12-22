@@ -34,8 +34,7 @@ module.exports = [
     entry: './src/worker.ts',
     output: {
       filename: 'worker.js',
-      path: path.resolve(__dirname, 'lib'),
-      libraryTarget: 'amd'
+      path: path.resolve(__dirname, 'lib')
     },
     module: {
       rules
