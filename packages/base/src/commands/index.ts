@@ -4,7 +4,6 @@ import {
   IJCadObject,
   IJCadWorkerRegistry,
   IJupyterCadModel,
-  IJupyterCadTracker,
   JCadWorkerSupportedFormat,
   Parts
 } from '@jupytercad/schema';
@@ -20,6 +19,7 @@ import { Menu } from '@lumino/widgets';
 import { v4 as uuid } from 'uuid';
 
 import { DEFAULT_MESH_COLOR } from '../3dview/helpers';
+import { MainViewModel } from '../3dview/mainviewmodel';
 import { FormDialog } from '../formdialog';
 import keybindings from '../keybindings.json';
 import { SketcherDialog } from '../sketcher/sketcherdialog';
@@ -1178,7 +1178,7 @@ namespace Private {
 
   const exportOperator = {
     title: 'Export to STL/BREP',
-    syncData: (model: IJupyterCadModel) => {
+    syncData: (viewModel: MainViewModel) => {
       return (props: IDict) => {
         const { Name, Type, LinearDeflection, AngularDeflection, ...rest } =
           props;
@@ -1206,26 +1206,14 @@ namespace Private {
           name: Name,
           shapeMetadata: { shapeFormat, workerId }
         };
-        const sharedModel = model.sharedModel;
-        if (sharedModel) {
-          sharedModel.transact(() => {
-            if (!sharedModel.objectExists(objectModel.name)) {
-              sharedModel.addObject(objectModel as IJCadObject);
-            } else {
-              showErrorMessage(
-                'The object already exists',
-                'There is an existing object with the same name.'
-              );
-            }
-          });
-        }
+        viewModel.exportObject(objectModel as IJCadObject);
       };
     }
   };
 
   export function executeExport(
     app: JupyterFrontEnd,
-    tracker: IJupyterCadTracker,
+    tracker: WidgetTracker<JupyterCadWidget>,
     exportType: 'STL' | 'BREP'
   ) {
     return async (args: any) => {
@@ -1320,7 +1308,7 @@ namespace Private {
         title: exportOperator.title,
         sourceData,
         schema: formJsonSchema,
-        syncData: exportOperator.syncData(current.model),
+        syncData: exportOperator.syncData(current.content.currentViewModel),
         cancelButton: true
       });
       await dialog.launch();
