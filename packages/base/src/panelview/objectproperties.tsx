@@ -386,6 +386,7 @@ class ObjectPropertiesReact extends React.Component<IProps, IStates> {
 
     return this.state.schema && this.state.selectedObjectData ? (
       <ObjectPropertiesForm
+        key={this.state.selectedObject}
         parentType="panel"
         filePath={`${this.state.filePath}::panel`}
         schema={form_schema}
