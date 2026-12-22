@@ -11,7 +11,7 @@ export class PanZoom {
     this.scale = 1;
   }
   apply(): void {
-    this.ctx.setTransform(this.scale, 0, 0, this.scale, this.x, this.y);
+    this.ctx.setTransform(this.scale, 0, 0, -this.scale, this.x, this.y);
   }
   scaleAt(x: number, y: number, sc: number): void {
     // x & y are screen coords, not world
@@ -23,7 +23,7 @@ export class PanZoom {
     // converts from screen coords to world coords
     const inv = 1 / this.scale;
     let x = (screenCoor.x - this.x) * inv;
-    let y = (screenCoor.y - this.y) * inv;
+    let y = (this.y - screenCoor.y) * inv;
     if (snap) {
       x = nearest(x / this.gridSize, tol) * this.gridSize;
       y = nearest(y / this.gridSize, tol) * this.gridSize;
@@ -32,7 +32,7 @@ export class PanZoom {
   }
   toScreen(worldPos: IPosition): IPosition {
     const x = worldPos.x * this.scale + this.x;
-    const y = worldPos.y * this.scale + this.y;
+    const y = this.y - worldPos.y * this.scale;
     return { x, y };
   }
 

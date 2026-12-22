@@ -1,4 +1,4 @@
-const CopyPlugin = require('copy-webpack-plugin');
+const { CopyRspackPlugin } = require('@rspack/core');
 const path = require('path');
 
 const occPath = [
@@ -27,7 +27,7 @@ module.exports = {
     }
   },
   plugins: [
-    new CopyPlugin({
+    new CopyRspackPlugin({
       patterns: [
         {
           from: path.join(...occPath),

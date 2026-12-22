@@ -253,7 +253,7 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     let size = Math.max(w, h) / panZoom.scale + gridScale * 2;
     this._topLeft = panZoom.toWorld({ x: 0, y: 0 });
     const x = Math.floor(this._topLeft.x / gridScale) * gridScale;
-    const y = Math.floor(this._topLeft.y / gridScale) * gridScale;
+    const y = Math.ceil(this._topLeft.y / gridScale) * gridScale;
     if (size / gridScale > this._gridLimit) {
       size = gridScale * this._gridLimit;
     }
@@ -265,9 +265,9 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     ctx.beginPath();
     for (let i = 0; i < size; i += gridScale) {
       ctx.moveTo(x + i, y);
-      ctx.lineTo(x + i, y + size);
-      ctx.moveTo(x, y + i);
-      ctx.lineTo(x + size, y + i);
+      ctx.lineTo(x + i, y - size);
+      ctx.moveTo(x, y - i);
+      ctx.lineTo(x + size, y - i);
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.stroke();
