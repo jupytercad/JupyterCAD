@@ -32,7 +32,7 @@ class JCadExportHandler(APIHandler):
                     shape="Part::Any",
                     parameters=dict(
                         Content=file_content,
-                        Type=str(Path(Path(file_name).suffix[1:])),
+                        Type=file_name.suffix[1:].lower(),
                         Color="#808080",
                         Placement=dict(Position=[0, 0, 0], Axis=[0, 0, 1], Angle=0),
                     ),
