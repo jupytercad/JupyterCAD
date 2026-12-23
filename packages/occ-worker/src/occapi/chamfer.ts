@@ -26,15 +26,17 @@ export function _Chamfer(
     if (!base || !base.occShape) {
       return;
     }
+    // Captured in a const so the narrowing persists inside closures below
+    const occShape = base.occShape;
 
     const mapOfShape = new oc.TopTools_IndexedMapOfShape_1();
     oc.TopExp.MapShapes_1(
-      base.occShape,
+      occShape,
       oc.TopAbs_ShapeEnum.TopAbs_EDGE as any,
       mapOfShape
     );
 
-    const chamferBuilder = new oc.BRepFilletAPI_MakeChamfer(base.occShape);
+    const chamferBuilder = new oc.BRepFilletAPI_MakeChamfer(occShape);
     const edgeList = Array.isArray(Edge) ? Edge : [Edge];
 
     // Lazily built map of edge -> adjacent faces, used to resolve the
@@ -46,7 +48,7 @@ export function _Chamfer(
         if (!faceMap) {
           faceMap = new oc.TopTools_IndexedMapOfShape_1();
           oc.TopExp.MapShapes_1(
-            base.occShape,
+            occShape,
             oc.TopAbs_ShapeEnum.TopAbs_FACE as any,
             faceMap
           );
@@ -56,7 +58,7 @@ export function _Chamfer(
       if (!ancestorMap) {
         ancestorMap = new oc.TopTools_IndexedDataMapOfShapeListOfShape_1();
         oc.TopExp.MapShapesAndAncestors(
-          base.occShape,
+          occShape,
           oc.TopAbs_ShapeEnum.TopAbs_EDGE as any,
           oc.TopAbs_ShapeEnum.TopAbs_FACE as any,
           ancestorMap
