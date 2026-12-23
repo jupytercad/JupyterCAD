@@ -79,7 +79,11 @@ const CustomArrayField: React.FC<IProps> = props => {
     />
   );
 
-  const renderObjectInputField = (value: any, index: number, itemSchema: any) => {
+  const renderObjectInputField = (
+    value: any,
+    index: number,
+    itemSchema: any
+  ) => {
     const properties = itemSchema.properties ?? {};
     const requiredProps: string[] = itemSchema.required ?? [];
     const obj = value ?? {};
@@ -98,7 +102,9 @@ const CustomArrayField: React.FC<IProps> = props => {
               step="any"
               value={obj[prop] ?? ''}
               required={requiredProps.includes(prop)}
-              onChange={e => handleObjectPropertyChange(index, prop, e.target.value)}
+              onChange={e =>
+                handleObjectPropertyChange(index, prop, e.target.value)
+              }
               onBlur={() => onBlur(name, value)}
             />
             {propSchema.description ? (
@@ -164,7 +170,9 @@ const CustomArrayField: React.FC<IProps> = props => {
 
   const nextIndex = (): number => {
     const indices = formData
-      .map(v => (typeof v === 'number' ? v : typeof v?.index === 'number' ? v.index : NaN))
+      .map(v =>
+        typeof v === 'number' ? v : typeof v?.index === 'number' ? v.index : NaN
+      )
       .filter(n => !Number.isNaN(n));
     return indices.length ? Math.max(...indices) + 1 : 0;
   };
