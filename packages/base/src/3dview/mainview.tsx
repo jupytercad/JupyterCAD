@@ -319,7 +319,7 @@ export class MainView extends React.Component<IProps, IStates> {
       });
 
       this._clock = new THREE.Clock();
-      // this._renderer.setPixelRatio(window.devicePixelRatio);
+      this._renderer.setPixelRatio(window.devicePixelRatio);
       this._renderer.autoClear = false;
       this._renderer.setClearColor(0x000000, 0);
       this._renderer.setSize(500, 500, false);
@@ -621,8 +621,8 @@ export class MainView extends React.Component<IProps, IStates> {
 
     for (const material of this._edgeMaterials) {
       material.resolution.set(
-        this._renderer.domElement.width,
-        this._renderer.domElement.height
+        this._renderer.domElement.clientWidth,
+        this._renderer.domElement.clientHeight
       );
     }
 
@@ -679,8 +679,7 @@ export class MainView extends React.Component<IProps, IStates> {
     if (this._divRef.current !== null) {
       this._renderer.setSize(
         this._divRef.current.clientWidth,
-        this._divRef.current.clientHeight,
-        false
+        this._divRef.current.clientHeight
       );
       if (this._camera instanceof THREE.PerspectiveCamera) {
         this._camera.aspect =
@@ -1616,8 +1615,8 @@ export class MainView extends React.Component<IProps, IStates> {
     return projectVector({
       vector: mesh.position,
       camera: this._camera,
-      width: canvas.width,
-      height: canvas.height
+      width: canvas.clientWidth,
+      height: canvas.clientHeight
     });
   }
 
@@ -2060,8 +2059,8 @@ export class MainView extends React.Component<IProps, IStates> {
     const screenPosition = projectVector({
       vector: position,
       camera: this._camera,
-      width: canvas.width,
-      height: canvas.height
+      width: canvas.clientWidth,
+      height: canvas.clientHeight
     });
     return screenPosition;
   }
