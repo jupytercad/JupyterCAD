@@ -1068,6 +1068,15 @@ export class MainView extends React.Component<IProps, IStates> {
     this.setState(old => ({ ...old, loading: false }));
   };
 
+  private _updateOrthographicDepth(): void {
+    if (this._camera instanceof THREE.OrthographicCamera) {
+      const distance = this._camera.position.distanceTo(this._controls.target);
+      this._camera.near = 0;
+      this._camera.far = 2 * distance + 100 * (this._refLength ?? 20);
+      this._camera.updateProjectionMatrix();
+    }
+  }
+
   private _updateRefLength(updateCamera = false): void {
     if (this._meshGroup && this._meshGroup.children.length) {
       const boxSizeVec = new THREE.Vector3();
@@ -1086,6 +1095,8 @@ export class MainView extends React.Component<IProps, IStates> {
           10 * this._refLength
         );
       }
+
+      this._updateOrthographicDepth();
 
       // Update clip plane size
       this._clippingPlaneMeshControl.geometry = new THREE.PlaneGeometry(
@@ -1871,6 +1882,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
     this._camera.position.copy(position);
     this._camera.up.copy(up);
+    this._updateOrthographicDepth();
 
     if (this._sceneL && this._cameraL) {
       this._sceneL.remove(this._cameraL);
