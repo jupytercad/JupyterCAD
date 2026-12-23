@@ -471,7 +471,8 @@ class ObjectTreeReact extends React.Component<IProps, IStates> {
                   >
                     {opts.node.label}
                   </span>
-                  {opts.type === 'leaf' ? (
+                  {opts.type === 'leaf' &&
+                  this.props.cpModel.sharedModel?.editable ? (
                     <div style={{ display: 'flex' }}>
                       <ToolbarButtonComponent
                         className={'jp-ToolbarButtonComponent'}
