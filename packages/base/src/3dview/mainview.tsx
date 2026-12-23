@@ -651,16 +651,18 @@ export class MainView extends React.Component<IProps, IStates> {
       );
       this._cameraL.updateProjectionMatrix();
 
+      const sliderX =
+        this._sliderPos * (this._divRef.current?.clientWidth || 0);
       this._renderer.setScissor(
         0,
         0,
-        this._sliderPos,
+        sliderX,
         this._divRef.current?.clientHeight || 0
       );
       this._renderer.render(this._sceneL, this._cameraL);
 
       this._renderer.setScissor(
-        this._sliderPos,
+        sliderX,
         0,
         this._divRef.current?.clientWidth || 0,
         this._divRef.current?.clientHeight || 0
@@ -1897,7 +1899,7 @@ export class MainView extends React.Component<IProps, IStates> {
       }
       this._renderer.setScissorTest(true);
 
-      this._sliderPos = (this._divRef.current?.clientWidth ?? 0) / 2;
+      this._sliderPos = 0.5;
       this._sceneL = new THREE.Scene();
       this._sceneL.background = SPLITVIEW_BACKGROUND_COLOR;
       this._sceneL.add(this._ambientLight.clone()); // soft white light
@@ -1932,7 +1934,7 @@ export class MainView extends React.Component<IProps, IStates> {
       slider.style.display = 'unset';
       sliderLabelLeft.style.display = 'unset';
       sliderLabelRight.style.display = 'unset';
-      slider.style.left = this._sliderPos - slider.offsetWidth / 2 + 'px';
+      slider.style.left = `calc(${this._sliderPos * 100}% - ${slider.offsetWidth / 2}px)`;
     } else {
       slider.style.display = 'none';
       sliderLabelLeft.style.display = 'none';
@@ -1968,9 +1970,14 @@ export class MainView extends React.Component<IProps, IStates> {
           return;
         }
 
-        this._sliderPos = currentPost + e.clientX - currentX;
+        this._sliderPos = THREE.MathUtils.clamp(
+          currentPost +
+            (e.clientX - currentX) / this._divRef.current.clientWidth,
+          0,
+          1
+        );
 
-        slider.style.left = this._sliderPos - slider.offsetWidth / 2 + 'px';
+        slider.style.left = `calc(${this._sliderPos * 100}% - ${slider.offsetWidth / 2}px)`;
       };
 
       slider.style.touchAction = 'none'; // disable touch scroll
