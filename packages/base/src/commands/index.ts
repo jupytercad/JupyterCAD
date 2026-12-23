@@ -444,6 +444,15 @@ export function addCommands(
     }
   });
 
+  commands.addCommand(CommandIDs.clearSelection, {
+    label: trans.__('Clear Selection'),
+    isEnabled: () => Boolean(tracker.currentWidget),
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: () => {
+      tracker.currentWidget?.model.syncSelected({}, uuid());
+    }
+  });
+
   commands.addCommand(CommandIDs.newBox, {
     label: trans.__('New Box'),
     isEnabled: () => {
@@ -972,6 +981,7 @@ export namespace CommandIDs {
   export const newSketch = 'jupytercad:sketch';
 
   export const removeObject = 'jupytercad:removeObject';
+  export const clearSelection = 'jupytercad:clearSelection';
 
   export const newBox = 'jupytercad:newBox';
   export const newCylinder = 'jupytercad:newCylinder';

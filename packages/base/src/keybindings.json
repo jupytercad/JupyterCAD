@@ -15,8 +15,18 @@
     "selector": ".data-jcad-keybinding"
   },
   {
+    "command": "jupytercad:removeObject",
+    "keys": ["Backspace"],
+    "selector": ".data-jcad-keybinding"
+  },
+  {
+    "command": "jupytercad:clearSelection",
+    "keys": ["Escape"],
+    "selector": ".data-jcad-keybinding"
+  },
+  {
     "command": "jupytercad:wireframe",
-    "keys": ["Accel Space"],
+    "keys": ["Alt W"],
     "selector": ".data-jcad-keybinding"
   },
   {
