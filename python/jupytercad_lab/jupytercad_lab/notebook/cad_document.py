@@ -182,7 +182,7 @@ class CadDocument(CommWidget):
 
     def add_object(self, new_object: PythonJcadObject) -> CadDocument:
         if self._objects_array is not None and not self.check_exist(new_object.name):
-            obj_dict = json.loads(new_object.model_dump_json())
+            obj_dict = json.loads(new_object.model_dump_json(by_alias=True))
             obj_dict["visible"] = True
             new_map = Map(obj_dict)
             self._objects_array.append(new_map)
@@ -1029,8 +1029,10 @@ class ObjectFactoryManager(metaclass=SingletonMeta):
             Model = self._factories[object_type]
             args = {}
             params = data["parameters"]
-            for field in Model.model_fields:
-                args[field] = params.get(field, None)
+            for field_name, field in Model.model_fields.items():
+                key = field.alias or field_name
+                if key in params:
+                    args[key] = params[key]
             obj_params = Model(**args)
             return PythonJcadObject(
                 parent=parent,
