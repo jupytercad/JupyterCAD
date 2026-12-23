@@ -1,7 +1,7 @@
 import { OCC } from '@jupytercad/opencascade';
 import { IJCadContent, ISketchObject } from '@jupytercad/schema';
 
-import { getOcc } from './common';
+import { getOcc, setShapePlacement } from './common';
 import { _GeomCircle } from './geomCircle';
 import { _GeomLine } from './geomLineSegment';
 
@@ -30,5 +30,5 @@ export function _SketchObject(
         break;
     }
   }
-  return compound;
+  return setShapePlacement(compound, arg.Placement);
 }
