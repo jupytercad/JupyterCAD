@@ -39,6 +39,8 @@ import { ISettingRegistry } from '@jupyterlab/settingregistry';
 const SETTINGS_ID = '@jupytercad/jupytercad-core:jupytercad-settings';
 export const CLASS_NAME = 'jupytercad-notebook-widget';
 
+let unsavedProjects = 0;
+
 export interface ICommMetadata {
   create_ydoc: boolean;
   path: string;
@@ -220,7 +222,7 @@ export const notebookRenderePlugin: JupyterFrontEndPlugin<void> = {
           // If the user did not provide a path, do not create
           localPath = PathExt.join(
             PathExt.dirname(currentWidgetPath),
-            'unsaved_project'
+            `unsaved_project_${++unsavedProjects}`
           );
         }
 
