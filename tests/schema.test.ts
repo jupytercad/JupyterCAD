@@ -8,7 +8,10 @@ const placement = { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 };
 
 describe('3.1 chamfer and fillet schemas', () => {
   it('uses array-only Edge fields with mixed item entries', () => {
-    for (const type of ['Part::Chamfer', 'Part::Fillet']) {
+    for (const [type, title] of [
+      ['Part::Chamfer', 'IChamferEdge'],
+      ['Part::Fillet', 'IFilletEdge']
+    ]) {
       const edge = (forms as any)[type].properties.Edge;
       expect(edge.type).toBe('array');
       expect(edge.anyOf).toBeUndefined();
@@ -16,6 +19,7 @@ describe('3.1 chamfer and fillet schemas', () => {
         'number',
         'object'
       ]);
+      expect(edge.items.anyOf[1].title).toBe(title);
     }
   });
 

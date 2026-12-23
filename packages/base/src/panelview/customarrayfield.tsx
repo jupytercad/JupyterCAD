@@ -112,7 +112,7 @@ const CustomArrayField: React.FC<IProps> = props => {
         {Object.entries(properties).map(([prop, propSchema]: [string, any]) => (
           <div key={prop} className="array-item-property">
             <label>
-              {prop}
+              {propSchema.title ?? prop}
               {requiredProps.includes(prop) ? (
                 <span className="required">*</span>
               ) : null}
@@ -196,29 +196,19 @@ const CustomArrayField: React.FC<IProps> = props => {
 
   const mixed = mixedItemSchemas(schema.items);
 
-  const nextIndex = (): number => {
-    const indices = formData
-      .map(v =>
-        typeof v === 'number' ? v : typeof v?.index === 'number' ? v.index : NaN
-      )
-      .filter(n => !Number.isNaN(n));
-    return indices.length ? Math.max(...indices) + 1 : 0;
-  };
-
   const handleAdd = () => {
     if (!mixed) {
       return;
     }
-    // Build a new per-edge entry from the object option schema: required
-    // properties are initialized (index to the next free index, others left
-    // empty for the user to fill), optional properties are omitted.
+    // Start with required properties empty so adding a row never selects an
+    // edge implicitly. Optional properties are omitted.
     const newItem: any = {};
     const properties = mixed.object.properties ?? {};
     for (const prop of mixed.object.required ?? []) {
-      newItem[prop] = prop === 'index' ? nextIndex() : undefined;
+      newItem[prop] = undefined;
     }
     if (!('index' in newItem) && properties.index) {
-      newItem.index = nextIndex();
+      newItem.index = undefined;
     }
     onChange([...formData, newItem]);
   };

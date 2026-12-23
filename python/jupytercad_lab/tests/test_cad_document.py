@@ -5,7 +5,10 @@ from pathlib import Path
 
 import jupyter_ydoc  # noqa: F401
 
-from jupytercad_lab.notebook.cad_document import CadDocument
+from jupytercad_core.schema import IChamfer, IFillet
+from jupytercad_core.schema.interfaces.chamfer import IChamferEdge
+from jupytercad_core.schema.interfaces.fillet import IFilletEdge
+from jupytercad_lab.notebook.cad_document import CadDocument, OBJECT_FACTORY
 
 
 class CadDocumentEdgeTests(unittest.TestCase):
@@ -41,6 +44,27 @@ class CadDocumentEdgeTests(unittest.TestCase):
         self.assertEqual(objects["Fillet"]["parameters"]["Edge"], [3])
         self.assertNotIn("Edge_1", objects["Chamfer"]["parameters"])
         self.assertNotIn("Edge_1", objects["Fillet"]["parameters"])
+
+    def test_edge_models_have_distinct_class_and_field_names(self):
+        self.assertEqual(IChamferEdge.__name__, "IChamferEdge")
+        self.assertEqual(IFilletEdge.__name__, "IFilletEdge")
+        self.assertIn("IChamferEdge", str(IChamfer.model_fields["Edge"].annotation))
+        self.assertIn("IFilletEdge", str(IFillet.model_fields["Edge"].annotation))
+        self.assertNotIn("Edge_1", IChamfer.model_fields)
+        self.assertNotIn("Edge_1", IFillet.model_fields)
+
+    def test_other_json_aliases_are_preserved(self):
+        document = CadDocument()
+        data = {
+            "shape": "Part::Any",
+            "name": "Any",
+            "parameters": {"Content": "payload", "Type": "step"},
+        }
+        document.add_object(OBJECT_FACTORY.create_object(data, document))
+        parameters = document._objects_array.to_py()[0]["parameters"]
+
+        self.assertEqual(parameters["Type"], "step")
+        self.assertNotIn("Type_1", parameters)
 
     def test_scalar_positional_arguments_remain_compatible(self):
         document = CadDocument()

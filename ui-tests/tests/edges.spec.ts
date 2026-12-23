@@ -4,7 +4,7 @@ import path from 'path';
 test.use({ autoGoto: false });
 
 test.describe('Per-edge operation forms', () => {
-  test('keeps remove buttons on the same row as their inputs', async ({
+  test('renders clear per-edge controls with compact remove buttons', async ({
     page,
     request
   }) => {
@@ -28,6 +28,12 @@ test.describe('Per-edge operation forms', () => {
 
     const rows = page.locator('.array-item-mixed');
     await expect(rows).toHaveCount(3);
+    await expect(
+      page.getByText('Start radius', { exact: true }).first()
+    ).toBeVisible();
+    await expect(
+      page.getByText('End radius', { exact: true }).first()
+    ).toBeVisible();
     for (let index = 0; index < 3; index++) {
       const row = rows.nth(index);
       const input = await row.locator('input').first().boundingBox();
@@ -42,5 +48,12 @@ test.describe('Per-edge operation forms', () => {
       expect(button.y + button.height).toBeGreaterThan(input.y);
       expect(button.x).toBeGreaterThan(input.x + input.width);
     }
+
+    await page.getByRole('button', { name: 'Add edge' }).click();
+    await expect(rows).toHaveCount(4);
+    const newIndex = rows.nth(3).locator('input').first();
+    await expect(newIndex).toHaveValue('');
+    await newIndex.fill('5');
+    await expect(newIndex).toHaveValue('5');
   });
 });

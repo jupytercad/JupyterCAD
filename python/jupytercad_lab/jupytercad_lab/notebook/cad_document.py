@@ -1056,8 +1056,8 @@ class ObjectFactoryManager(metaclass=SingletonMeta):
             args = {}
             params = data["parameters"]
             for field_name, field in Model.model_fields.items():
-                # Generated models may use a Python-safe field name (for
-                # example Edge_1) while retaining the JSON name as its alias.
+                # Generated models may use Python-safe field names (for
+                # example Type_1) while retaining the JSON name as its alias.
                 key = field.alias or field_name
                 if key in params:
                     args[key] = params[key]

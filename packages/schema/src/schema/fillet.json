@@ -20,28 +20,7 @@
             "description": "The edge index"
           },
           {
-            "type": "object",
-            "title": "IFilletEdge",
-            "description": "An edge with its own fillet radii",
-            "properties": {
-              "index": {
-                "type": "number",
-                "minimum": 0,
-                "description": "The edge index"
-              },
-              "r1": {
-                "type": "number",
-                "minimum": 0,
-                "description": "The fillet radius at the start vertex of the edge (defaults to the global Radius)"
-              },
-              "r2": {
-                "type": "number",
-                "minimum": 0,
-                "description": "The fillet radius at the end vertex of the edge (defaults to r1, giving a constant-radius fillet)"
-              }
-            },
-            "required": ["index"],
-            "additionalProperties": false
+            "$ref": "#/definitions/IFilletEdge"
           }
         ]
       },
@@ -59,6 +38,35 @@
     },
     "Placement": {
       "$ref": "./placement.json"
+    }
+  },
+  "definitions": {
+    "IFilletEdge": {
+      "type": "object",
+      "title": "IFilletEdge",
+      "description": "An edge with its own fillet radii",
+      "properties": {
+        "index": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Fillet edge index",
+          "description": "The edge index"
+        },
+        "r1": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Start radius",
+          "description": "The fillet radius at the start vertex of the edge (defaults to the global Radius)"
+        },
+        "r2": {
+          "type": "number",
+          "minimum": 0,
+          "title": "End radius",
+          "description": "The fillet radius at the end vertex of the edge (defaults to r1, giving a constant-radius fillet)"
+        }
+      },
+      "required": ["index"],
+      "additionalProperties": false
     }
   }
 }

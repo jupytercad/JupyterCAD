@@ -94,6 +94,29 @@ describe('per-edge array forms', () => {
     expect(html).not.toContain('validationErrors');
   });
 
+  it('uses clear schema titles for per-edge property labels', () => {
+    const chamferHtml = renderForm(chamfer, {
+      Base: 'box',
+      Edge: [{ index: 1, d1: 2, d2: 1, face: 0 }],
+      Dist: 0.2,
+      Placement: placement
+    });
+    expect(chamferHtml).toContain('Chamfer edge index');
+    expect(chamferHtml).toContain('Distance (reference face)');
+    expect(chamferHtml).toContain('Distance (other face)');
+    expect(chamferHtml).toContain('Reference face');
+
+    const filletHtml = renderForm((forms as any)['Part::Fillet'], {
+      Base: 'box',
+      Edge: [{ index: 1, r1: 0.2, r2: 0.1 }],
+      Radius: 0.2,
+      Placement: placement
+    });
+    expect(filletHtml).toContain('Fillet edge index');
+    expect(filletHtml).toContain('Start radius');
+    expect(filletHtml).toContain('End radius');
+  });
+
   it('keeps each remove control in the same row container as its inputs', () => {
     const { props } = fieldProps([0, { index: 1 }]);
     const element = CustomArrayField(props as any);
@@ -125,7 +148,7 @@ describe('per-edge array forms', () => {
     expect(changes[1]).toEqual([{ index: 0, d1: 3 }, 1]);
   });
 
-  it('adds an index-only entry and removes individual entries', () => {
+  it('adds an empty index entry and removes individual entries', () => {
     const { props, changes } = fieldProps([0, { index: 1 }]);
     const element = CustomArrayField(props as any);
     const buttons = buttonsOf(element);
@@ -133,11 +156,20 @@ describe('per-edge array forms', () => {
 
     // The Add button is the last button; remove buttons precede it.
     buttons[buttons.length - 1].props.onClick();
-    expect(changes[0]).toEqual([0, { index: 1 }, { index: 2 }]);
+    expect(changes[0]).toEqual([0, { index: 1 }, { index: undefined }]);
 
     const remove = buttons[0];
     remove.props.onClick();
     expect(changes[1]).toEqual([{ index: 1 }]);
+  });
+
+  it('lets the user fill the index of a newly added entry', () => {
+    const { props, changes } = fieldProps([{ index: undefined }]);
+    const inputs = inputsOf(CustomArrayField(props as any));
+    expect(inputs[0].props.value).toBe('');
+
+    inputs[0].props.onChange({ target: { value: '4' } });
+    expect(changes[0]).toEqual([{ index: 4 }]);
   });
 
   it('does not add mixed-array controls to ordinary arrays', () => {
