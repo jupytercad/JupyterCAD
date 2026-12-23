@@ -5,7 +5,7 @@ import {
   IJCadObject,
   IJupyterCadDoc
 } from '@jupytercad/schema';
-import { showErrorMessage } from '@jupyterlab/apputils';
+import { Notification } from '@jupyterlab/apputils';
 import { v4 as uuid } from 'uuid';
 
 import { Circle } from './elements/circle';
@@ -171,10 +171,7 @@ export class SketcherModel implements ISketcherModel {
       this._sharedModel?.addObject(newSketch);
       return true;
     } else {
-      showErrorMessage(
-        'The object already exists',
-        'There is an existing object with the same name.'
-      );
+      Notification.error('There is an existing object with the same name.');
       return false;
     }
   }
