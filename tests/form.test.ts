@@ -94,6 +94,26 @@ describe('per-edge array forms', () => {
     expect(html).not.toContain('validationErrors');
   });
 
+  it('keeps each remove control in the same row container as its inputs', () => {
+    const { props } = fieldProps([0, { index: 1 }]);
+    const element = CustomArrayField(props as any);
+    const rows: any[] = [];
+    walk(element, child => {
+      if (child.props?.className === 'array-item array-item-mixed') {
+        rows.push(child);
+      }
+    });
+
+    expect(rows).toHaveLength(2);
+    for (const row of rows) {
+      const childClasses = React.Children.toArray(row.props.children).map(
+        (child: any) => child.props?.className
+      );
+      expect(childClasses).toContain('array-item-object');
+      expect(childClasses).toContain('array-item-remove');
+    }
+  });
+
   it('preserves plain indices and converts them when a distance is entered', () => {
     const { props, changes } = fieldProps([0, 1]);
     const inputs = inputsOf(CustomArrayField(props as any));

@@ -718,7 +718,7 @@ body[data-jp-theme-light='true'] {
   border: none;
   margin: 0;
   padding: 0;
-  min-width: 180px;
+  min-width: 0;
 }
 
 .jpcad-property-panel .rjsf .array-item-property {
@@ -746,13 +746,14 @@ body[data-jp-theme-light='true'] {
 /* Remove button for entries in mixed number|object arrays (fillet/chamfer Edge) */
 .jpcad-property-panel .rjsf .array-item-mixed {
   display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
+  flex-wrap: nowrap;
+  align-items: center;
   gap: 4px;
 }
 
 .jpcad-property-panel .rjsf .array-item-mixed > :first-child {
   flex: 1 1 auto;
+  min-width: 0;
 }
 
 .jpcad-property-panel .rjsf .array-item-mixed .validationErrors {
@@ -760,6 +761,7 @@ body[data-jp-theme-light='true'] {
 }
 
 .jpcad-property-panel .rjsf .array-item-remove {
+  flex: 0 0 auto;
   border: none;
   background: transparent;
   color: var(--jp-ui-font-color2);
