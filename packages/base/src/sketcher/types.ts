@@ -49,5 +49,5 @@ export interface ISketcherModel {
   removeCircle(id: string): void;
   getCircleById(id: string): ICircle | undefined;
   getCircleByControlPoint(id: string): string[];
-  save(fileName: string, plane: 'XY' | 'YZ' | 'ZX'): Promise<void>;
+  save(fileName: string, plane: 'XY' | 'YZ' | 'ZX'): Promise<boolean>;
 }
