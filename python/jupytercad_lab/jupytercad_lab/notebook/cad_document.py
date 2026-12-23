@@ -26,6 +26,7 @@ from jupytercad_core.schema import (
     ShapeMetadata,
 )
 from jupytercad_core.schema.interfaces import geomCircle, geomLineSegment
+from jupytercad_core.schema.normalize import normalize_jcad_content
 from pycrdt import Array, Doc, Map, Text
 from pydantic import BaseModel
 from ypywidgets.comm import CommWidget
@@ -76,7 +77,7 @@ class CadDocument(CommWidget):
         """
         instance = cls()
         with open(path, "r") as f:
-            jcad_content = json.load(f)
+            jcad_content = normalize_jcad_content(json.load(f))
 
         instance.ydoc["objects"] = instance._objects_array = Array(
             [Map(obj) for obj in jcad_content.get("objects", [])]
@@ -828,7 +829,7 @@ class CadDocument(CommWidget):
             "name": name if name else self._new_name("Chamfer"),
             "parameters": {
                 "Base": shape,
-                "Edge": edge,
+                "Edge": [edge],
                 "Dist": dist,
                 "Color": color,
                 "Placement": {
@@ -877,7 +878,7 @@ class CadDocument(CommWidget):
             "name": name if name else self._new_name("Fillet"),
             "parameters": {
                 "Base": shape,
-                "Edge": edge,
+                "Edge": [edge],
                 "Radius": radius,
                 "Color": color,
                 "Placement": {
@@ -1034,6 +1035,8 @@ class ObjectFactoryManager(metaclass=SingletonMeta):
             args = {}
             params = data["parameters"]
             for field_name, field in Model.model_fields.items():
+                # Generated models may use a Python-safe field name (for
+                # example Edge_1) while retaining the JSON name as its alias.
                 key = field.alias or field_name
                 if key in params:
                     args[key] = params[key]

@@ -869,33 +869,28 @@ export function addShapeOperationCommands(options: {
             properties: {
               Base: { type: 'string', description: 'The name of input object' },
               Edge: {
-                anyOf: [
-                  { type: 'number', minimum: 0, description: 'The edge index' },
-                  {
-                    type: 'array',
-                    items: {
-                      anyOf: [
-                        {
-                          type: 'number',
-                          minimum: 0,
-                          description: 'The edge index'
-                        },
-                        {
-                          type: 'object',
-                          properties: {
-                            index: { type: 'number', minimum: 0 },
-                            d1: { type: 'number', minimum: 0 },
-                            d2: { type: 'number', minimum: 0 },
-                            face: { type: 'number', minimum: 0 }
-                          },
-                          required: ['index']
-                        }
-                      ]
+                type: 'array',
+                items: {
+                  anyOf: [
+                    {
+                      type: 'number',
+                      minimum: 0,
+                      description: 'The edge index'
                     },
-                    description:
-                      'List of edge indices, or edges with per-edge distances'
-                  }
-                ]
+                    {
+                      type: 'object',
+                      properties: {
+                        index: { type: 'number', minimum: 0 },
+                        d1: { type: 'number', minimum: 0 },
+                        d2: { type: 'number', minimum: 0 },
+                        face: { type: 'number', minimum: 0 }
+                      },
+                      required: ['index']
+                    }
+                  ]
+                },
+                description:
+                  'List of edge indices, or edges with per-edge distances'
               },
               Dist: {
                 type: 'number',
@@ -967,32 +962,27 @@ export function addShapeOperationCommands(options: {
                 fcType: 'App::PropertyLink'
               },
               Edge: {
-                anyOf: [
-                  { type: 'number', minimum: 0, description: 'The edge index' },
-                  {
-                    type: 'array',
-                    items: {
-                      anyOf: [
-                        {
-                          type: 'number',
-                          minimum: 0,
-                          description: 'The edge index'
-                        },
-                        {
-                          type: 'object',
-                          properties: {
-                            index: { type: 'number', minimum: 0 },
-                            r1: { type: 'number', minimum: 0 },
-                            r2: { type: 'number', minimum: 0 }
-                          },
-                          required: ['index']
-                        }
-                      ]
+                type: 'array',
+                items: {
+                  anyOf: [
+                    {
+                      type: 'number',
+                      minimum: 0,
+                      description: 'The edge index'
                     },
-                    description:
-                      'List of edge indices, or edges with per-edge radii'
-                  }
-                ]
+                    {
+                      type: 'object',
+                      properties: {
+                        index: { type: 'number', minimum: 0 },
+                        r1: { type: 'number', minimum: 0 },
+                        r2: { type: 'number', minimum: 0 }
+                      },
+                      required: ['index']
+                    }
+                  ]
+                },
+                description:
+                  'List of edge indices, or edges with per-edge radii'
               },
               Radius: {
                 type: 'number',

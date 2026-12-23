@@ -11,50 +11,41 @@
       "fcType": "App::PropertyLink"
     },
     "Edge": {
-      "anyOf": [
-        {
-          "type": "number",
-          "minimum": 0,
-          "description": "The edge index"
-        },
-        {
-          "type": "array",
-          "items": {
-            "anyOf": [
-              {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
+            "type": "number",
+            "minimum": 0,
+            "description": "The edge index"
+          },
+          {
+            "type": "object",
+            "title": "IFilletEdge",
+            "description": "An edge with its own fillet radii",
+            "properties": {
+              "index": {
                 "type": "number",
                 "minimum": 0,
                 "description": "The edge index"
               },
-              {
-                "type": "object",
-                "title": "IFilletEdge",
-                "description": "An edge with its own fillet radii",
-                "properties": {
-                  "index": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "The edge index"
-                  },
-                  "r1": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "The fillet radius at the start vertex of the edge (defaults to the global Radius)"
-                  },
-                  "r2": {
-                    "type": "number",
-                    "minimum": 0,
-                    "description": "The fillet radius at the end vertex of the edge (defaults to r1, giving a constant-radius fillet)"
-                  }
-                },
-                "required": ["index"],
-                "additionalProperties": false
+              "r1": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The fillet radius at the start vertex of the edge (defaults to the global Radius)"
+              },
+              "r2": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The fillet radius at the end vertex of the edge (defaults to r1, giving a constant-radius fillet)"
               }
-            ]
-          },
-          "description": "List of edge indices, or edges with per-edge radii"
-        }
-      ]
+            },
+            "required": ["index"],
+            "additionalProperties": false
+          }
+        ]
+      },
+      "description": "List of edge indices, or edges with per-edge radii"
     },
     "Radius": {
       "type": "number",
