@@ -1,4 +1,5 @@
 import React from 'react';
+import { NumberInput } from './numberinput';
 
 interface IProps {
   formData?: any[];
@@ -46,17 +47,10 @@ const CustomArrayField: React.FC<IProps> = props => {
       );
     } else if (itemType === 'number') {
       return (
-        <input
-          type="number"
+        <NumberInput
           value={value}
-          step="any"
           required={required}
-          onChange={e =>
-            handleInputChange(
-              index,
-              e.target.value === '' ? null : parseFloat(e.target.value)
-            )
-          }
+          onChange={newValue => handleInputChange(index, newValue)}
           onBlur={() => onBlur(name, value)}
         />
       );
