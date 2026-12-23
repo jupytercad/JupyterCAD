@@ -32,6 +32,7 @@ export type Camera = {
   position: number[];
   rotation: number[];
   up: number[];
+  target: number[];
 };
 
 export interface IAnnotationModel {
