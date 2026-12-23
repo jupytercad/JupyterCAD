@@ -46,20 +46,35 @@ const CustomArrayField: React.FC<IProps> = props => {
   const handleObjectPropertyChange = (
     index: number,
     property: string,
-    rawValue: string
+    rawValue: string,
+    plainIndex?: number
   ) => {
     const updatedValue = [...formData];
-    const current = { ...(updatedValue[index] ?? {}) };
-    if (rawValue === '') {
-      delete current[property];
-    } else {
-      const parsed = parseFloat(rawValue);
-      if (Number.isNaN(parsed)) {
-        return;
-      }
-      current[property] = parsed;
+    const parsed = rawValue === '' ? undefined : parseFloat(rawValue);
+    if (rawValue !== '' && Number.isNaN(parsed)) {
+      return;
     }
-    updatedValue[index] = current;
+    if (plainIndex !== undefined) {
+      // Plain index entry: editing the index keeps it a plain number;
+      // typing any other property converts it to a per-edge object.
+      if (property === 'index') {
+        updatedValue[index] = parsed === undefined ? null : parsed;
+      } else {
+        const next: any = { index: plainIndex };
+        if (parsed !== undefined) {
+          next[property] = parsed;
+        }
+        updatedValue[index] = next;
+      }
+    } else {
+      const current = { ...(updatedValue[index] ?? {}) };
+      if (parsed === undefined) {
+        delete current[property];
+      } else {
+        current[property] = parsed;
+      }
+      updatedValue[index] = current;
+    }
     onChange(updatedValue);
   };
 
@@ -86,7 +101,12 @@ const CustomArrayField: React.FC<IProps> = props => {
   ) => {
     const properties = itemSchema.properties ?? {};
     const requiredProps: string[] = itemSchema.required ?? [];
-    const obj = value ?? {};
+    // Plain index entries are normalized to {index: value} for display so
+    // every row has the same shape; empty distance inputs mean "inherit
+    // the global Dist/Radius".
+    const isPlain = typeof value !== 'object' || value === null;
+    const obj = isPlain ? { index: value } : value ?? {};
+    const plainIndex = isPlain ? (value as number) : undefined;
     return (
       <fieldset className="array-item-object">
         {Object.entries(properties).map(([prop, propSchema]: [string, any]) => (
@@ -101,9 +121,17 @@ const CustomArrayField: React.FC<IProps> = props => {
               type="number"
               step="any"
               value={obj[prop] ?? ''}
+              placeholder={
+                obj[prop] === undefined && prop !== 'index' ? 'auto' : undefined
+              }
               required={requiredProps.includes(prop)}
               onChange={e =>
-                handleObjectPropertyChange(index, prop, e.target.value)
+                handleObjectPropertyChange(
+                  index,
+                  prop,
+                  e.target.value,
+                  plainIndex
+                )
               }
               onBlur={() => onBlur(name, value)}
             />
@@ -119,12 +147,12 @@ const CustomArrayField: React.FC<IProps> = props => {
   const renderInputField = (value: any, index: number) => {
     const mixed = mixedItemSchemas(schema.items);
     if (mixed) {
-      // Mixed number|object items (e.g. Edge of fillets/chamfers): render
-      // each entry according to its actual value type so that plain indices
-      // stay numbers and per-edge objects get nested inputs.
-      return typeof value === 'object' && value !== null
-        ? renderObjectInputField(value, index, mixed.object)
-        : renderNumberInput(value, index);
+      // Mixed number|object items (e.g. Edge of fillets/chamfers): every
+      // entry renders with the same row shape (index + optional distance
+      // inputs). Plain indices show empty distance inputs ("auto" placeholder)
+      // meaning "inherit the global Dist/Radius"; typing a distance into a
+      // plain entry's row converts it to a per-edge object.
+      return renderObjectInputField(value, index, mixed.object);
     }
     const { enum: enumOptions, type: itemType } = schema.items || {};
     if (enumOptions) {
