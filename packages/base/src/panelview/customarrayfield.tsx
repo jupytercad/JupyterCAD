@@ -195,13 +195,20 @@ const CustomArrayField: React.FC<IProps> = props => {
     onChange([...formData, newItem]);
   };
 
+  const handleRemove = (index: number) => {
+    onChange(formData.filter((_, i) => i !== index));
+  };
+
   return (
     <fieldset>
       <legend>{name}</legend>
       <p className="field-description">{schema.description}</p>
       <div className="custom-array-wrapper">
         {formData.map((value: any, index: number) => (
-          <div key={index} className="array-item">
+          <div
+            key={index}
+            className={mixed ? 'array-item array-item-mixed' : 'array-item'}
+          >
             {renderInputField(value, index)}
 
             {errorSchema?.[index]?.__errors?.length > 0 && (
@@ -215,6 +222,17 @@ const CustomArrayField: React.FC<IProps> = props => {
                 )}
               </div>
             )}
+            {mixed ? (
+              <button
+                type="button"
+                className="array-item-remove"
+                aria-label="Remove item"
+                title="Remove item"
+                onClick={() => handleRemove(index)}
+              >
+                ×
+              </button>
+            ) : null}
           </div>
         ))}
       </div>
