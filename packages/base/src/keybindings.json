@@ -56,7 +56,7 @@
   },
   {
     "command": "jupytercad:newCone",
-    "keys": ["Accel Alt E"],
+    "keys": ["Accel Alt O"],
     "selector": ".data-jcad-keybinding"
   },
   {
@@ -116,7 +116,7 @@
   },
   {
     "command": "jupytercad:exportJcad",
-    "keys": ["Accel Alt X"],
+    "keys": ["Accel Alt J"],
     "selector": ".data-jcad-keybinding"
   },
   {
