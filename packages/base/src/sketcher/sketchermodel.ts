@@ -5,7 +5,7 @@ import {
   IJCadObject,
   IJupyterCadDoc
 } from '@jupytercad/schema';
-import { showErrorMessage } from '@jupyterlab/apputils';
+import { Notification } from '@jupyterlab/apputils';
 import { v4 as uuid } from 'uuid';
 
 import { Circle } from './elements/circle';
@@ -140,9 +140,9 @@ export class SketcherModel implements ISketcherModel {
     return circles;
   }
 
-  async save(fileName: string, plane: IPlane): Promise<void> {
+  async save(fileName: string, plane: IPlane): Promise<boolean> {
     if (!this._sharedModel) {
-      return;
+      return false;
     }
     if (!this._sharedModel.objectExists(fileName)) {
       const geometryList: (IGeomCircle | IGeomLineSegment)[] = [];
@@ -169,11 +169,12 @@ export class SketcherModel implements ISketcherModel {
         }
       };
       this._sharedModel?.addObject(newSketch);
+      return true;
     } else {
-      showErrorMessage(
-        'The object already exists',
-        'There is an existing object with the same name.'
-      );
+      Notification.error('There is an existing object with the same name.', {
+        autoClose: 5000
+      });
+      return false;
     }
   }
 
