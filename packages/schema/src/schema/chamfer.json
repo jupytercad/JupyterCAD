@@ -39,7 +39,7 @@
                   "d1": {
                     "type": "number",
                     "minimum": 0,
-                    "description": "The chamfer distance on the reference face"
+                    "description": "The chamfer distance on the reference face (defaults to the global Dist)"
                   },
                   "d2": {
                     "type": "number",
@@ -52,7 +52,7 @@
                     "description": "The index of the reference face on which d1 is measured (defaults to the first face adjacent to the edge)"
                   }
                 },
-                "required": ["index", "d1"],
+                "required": ["index"],
                 "additionalProperties": false
               }
             ]

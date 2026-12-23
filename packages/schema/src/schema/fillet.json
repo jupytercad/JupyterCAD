@@ -39,7 +39,7 @@
                   "r1": {
                     "type": "number",
                     "minimum": 0,
-                    "description": "The fillet radius at the start vertex of the edge"
+                    "description": "The fillet radius at the start vertex of the edge (defaults to the global Radius)"
                   },
                   "r2": {
                     "type": "number",
@@ -47,7 +47,7 @@
                     "description": "The fillet radius at the end vertex of the edge (defaults to r1, giving a constant-radius fillet)"
                   }
                 },
-                "required": ["index", "r1"],
+                "required": ["index"],
                 "additionalProperties": false
               }
             ]

@@ -75,10 +75,11 @@ export function _Chamfer(
         // Plain index: symmetric chamfer from the global Dist parameter
         chamferBuilder.Add_2(Dist, e);
       } else {
-        // Per-edge distances: d1 on the reference face, d2 on the other
-        // adjacent face (d2 defaults to d1 for a symmetric chamfer)
+        // Per-edge distances override the global Dist; d2 defaults to d1
+        // (symmetric chamfer) and d1 defaults to Dist
+        const d1 = entry.d1 ?? Dist;
         const face = referenceFace(e, entry.face);
-        chamferBuilder.Add_3(entry.d1, entry.d2 ?? entry.d1, e, face);
+        chamferBuilder.Add_3(d1, entry.d2 ?? d1, e, face);
       }
     }
 

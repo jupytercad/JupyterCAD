@@ -46,9 +46,10 @@ export function _Fillet(
         // Plain index: constant radius from the global Radius parameter
         filletBuilder.Add_2(Radius, e);
       } else {
-        // Per-edge radii: r1 at the start vertex, r2 at the end vertex
-        // (r2 defaults to r1 for a constant-radius fillet on that edge)
-        filletBuilder.Add_3(entry.r1, entry.r2 ?? entry.r1, e);
+        // Per-edge radii override the global Radius; r2 defaults to r1
+        // (constant-radius fillet on that edge) and r1 defaults to Radius
+        const r1 = entry.r1 ?? Radius;
+        filletBuilder.Add_3(r1, entry.r2 ?? r1, e);
       }
     }
 

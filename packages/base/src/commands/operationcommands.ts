@@ -888,7 +888,7 @@ export function addShapeOperationCommands(options: {
                             d2: { type: 'number', minimum: 0 },
                             face: { type: 'number', minimum: 0 }
                           },
-                          required: ['index', 'd1']
+                          required: ['index']
                         }
                       ]
                     },
@@ -985,7 +985,7 @@ export function addShapeOperationCommands(options: {
                             r1: { type: 'number', minimum: 0 },
                             r2: { type: 'number', minimum: 0 }
                           },
-                          required: ['index', 'r1']
+                          required: ['index']
                         }
                       ]
                     },
