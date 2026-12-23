@@ -10,6 +10,22 @@ interface IProps {
   onBlur: (name: string, value: any) => void;
 }
 
+/**
+ * If the array items schema is an anyOf mixing number and object options
+ * (e.g. the Edge parameter of fillets/chamfers, where entries may be plain
+ * edge indices or {index, r1, r2} / {index, d1, d2, face} objects), return
+ * both option schemas. Returns null for any other items schema so that all
+ * other arrays keep their existing rendering exactly.
+ */
+const mixedItemSchemas = (items: any): { number: any; object: any } | null => {
+  if (!items?.anyOf) {
+    return null;
+  }
+  const number = items.anyOf.find((s: any) => s.type === 'number');
+  const object = items.anyOf.find((s: any) => s.type === 'object');
+  return number && object ? { number, object } : null;
+};
+
 const CustomArrayField: React.FC<IProps> = props => {
   const {
     formData = [],
@@ -27,7 +43,83 @@ const CustomArrayField: React.FC<IProps> = props => {
     onChange(updatedValue);
   };
 
+  const handleObjectPropertyChange = (
+    index: number,
+    property: string,
+    rawValue: string
+  ) => {
+    const updatedValue = [...formData];
+    const current = { ...(updatedValue[index] ?? {}) };
+    if (rawValue === '') {
+      delete current[property];
+    } else {
+      const parsed = parseFloat(rawValue);
+      if (Number.isNaN(parsed)) {
+        return;
+      }
+      current[property] = parsed;
+    }
+    updatedValue[index] = current;
+    onChange(updatedValue);
+  };
+
+  const renderNumberInput = (value: any, index: number) => (
+    <input
+      type="number"
+      value={value}
+      step="any"
+      required={required}
+      onChange={e =>
+        handleInputChange(
+          index,
+          e.target.value === '' ? null : parseFloat(e.target.value)
+        )
+      }
+      onBlur={() => onBlur(name, value)}
+    />
+  );
+
+  const renderObjectInputField = (value: any, index: number, itemSchema: any) => {
+    const properties = itemSchema.properties ?? {};
+    const requiredProps: string[] = itemSchema.required ?? [];
+    const obj = value ?? {};
+    return (
+      <fieldset className="array-item-object">
+        {Object.entries(properties).map(([prop, propSchema]: [string, any]) => (
+          <div key={prop} className="array-item-property">
+            <label>
+              {prop}
+              {requiredProps.includes(prop) ? (
+                <span className="required">*</span>
+              ) : null}
+            </label>
+            <input
+              type="number"
+              step="any"
+              value={obj[prop] ?? ''}
+              required={requiredProps.includes(prop)}
+              onChange={e => handleObjectPropertyChange(index, prop, e.target.value)}
+              onBlur={() => onBlur(name, value)}
+            />
+            {propSchema.description ? (
+              <p className="field-description">{propSchema.description}</p>
+            ) : null}
+          </div>
+        ))}
+      </fieldset>
+    );
+  };
+
   const renderInputField = (value: any, index: number) => {
+    const mixed = mixedItemSchemas(schema.items);
+    if (mixed) {
+      // Mixed number|object items (e.g. Edge of fillets/chamfers): render
+      // each entry according to its actual value type so that plain indices
+      // stay numbers and per-edge objects get nested inputs.
+      return typeof value === 'object' && value !== null
+        ? renderObjectInputField(value, index, mixed.object)
+        : renderNumberInput(value, index);
+    }
     const { enum: enumOptions, type: itemType } = schema.items || {};
     if (enumOptions) {
       return (
@@ -45,21 +137,7 @@ const CustomArrayField: React.FC<IProps> = props => {
         </select>
       );
     } else if (itemType === 'number') {
-      return (
-        <input
-          type="number"
-          value={value}
-          step="any"
-          required={required}
-          onChange={e =>
-            handleInputChange(
-              index,
-              e.target.value === '' ? null : parseFloat(e.target.value)
-            )
-          }
-          onBlur={() => onBlur(name, value)}
-        />
-      );
+      return renderNumberInput(value, index);
     } else if (itemType === 'boolean') {
       return (
         <input
@@ -80,6 +158,33 @@ const CustomArrayField: React.FC<IProps> = props => {
         />
       );
     }
+  };
+
+  const mixed = mixedItemSchemas(schema.items);
+
+  const nextIndex = (): number => {
+    const indices = formData
+      .map(v => (typeof v === 'number' ? v : typeof v?.index === 'number' ? v.index : NaN))
+      .filter(n => !Number.isNaN(n));
+    return indices.length ? Math.max(...indices) + 1 : 0;
+  };
+
+  const handleAdd = () => {
+    if (!mixed) {
+      return;
+    }
+    // Build a new per-edge entry from the object option schema: required
+    // properties are initialized (index to the next free index, others left
+    // empty for the user to fill), optional properties are omitted.
+    const newItem: any = {};
+    const properties = mixed.object.properties ?? {};
+    for (const prop of mixed.object.required ?? []) {
+      newItem[prop] = prop === 'index' ? nextIndex() : undefined;
+    }
+    if (!('index' in newItem) && properties.index) {
+      newItem.index = nextIndex();
+    }
+    onChange([...formData, newItem]);
   };
 
   return (
@@ -105,6 +210,17 @@ const CustomArrayField: React.FC<IProps> = props => {
           </div>
         ))}
       </div>
+      {mixed ? (
+        <button
+          type="button"
+          className="jp-Dialog-button jp-mod-styled"
+          onClick={handleAdd}
+        >
+          <div className="jp-Dialog-buttonLabel">
+            Add {(name ?? 'item').toLowerCase()}
+          </div>
+        </button>
+      ) : null}
     </fieldset>
   );
 };
