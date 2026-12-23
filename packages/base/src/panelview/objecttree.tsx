@@ -131,11 +131,11 @@ export const handleRemoveObject = (
   }).then(({ button: { accept } }) => {
     if (accept) {
       const toRemove = dependants.concat([objectId]);
-      const objetToRemove = sharedModel.getObjectByName(objectId);
+      const inputs = toRemove
+        .flatMap(name => sharedModel.getObjectByName(name)?.dependencies ?? [])
+        .filter(name => !toRemove.includes(name));
       sharedModel.transact(() => {
-        objetToRemove?.dependencies?.forEach((dependency: string) => {
-          setVisible(sharedModel, dependency, true);
-        });
+        inputs.forEach(input => setVisible(sharedModel, input, true));
         sharedModel.removeObjects(toRemove);
       });
     }
