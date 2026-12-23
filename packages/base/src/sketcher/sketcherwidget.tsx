@@ -167,9 +167,12 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     switch (this.state.mode) {
       case 'LINE': {
         if (model.editing.type === 'LINE') {
-          model.addPoint(worldPos, { color: '#ffffff00' });
           const lineId = model.editing.content!['tempId'];
-          const line = model.getLineById(lineId)!;
+          const line = model.getLineById(lineId);
+          if (!line || distance(line.start, line.end) === 0) {
+            return;
+          }
+          model.addPoint(worldPos, { color: '#ffffff00' });
           const midpoint = {
             x: (line.start.x + line.end.x) / 2,
             y: (line.start.y + line.end.y) / 2
@@ -187,7 +190,10 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
         if (model.editing.type === 'CIRCLE') {
           const centerId = model.editing.content!['centerId'];
           const circleId = model.editing.content!['tempId'];
-          const circle = model.getCircleById(circleId)!;
+          const circle = model.getCircleById(circleId);
+          if (!circle?.radius) {
+            return;
+          }
 
           const control = model.addPoint(worldPos, { color: 'red' });
           circle.controlPoints = [control, centerId];
@@ -426,6 +432,7 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
   toggleMode =
     (mode: IOperator): (() => void) =>
     () => {
+      this.props.model.stopEdit(true);
       if (this.state.mode !== mode) {
         this.setState(old => ({ ...old, mode }));
       } else {
