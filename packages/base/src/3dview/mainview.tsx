@@ -869,7 +869,7 @@ export class MainView extends React.Component<IProps, IStates> {
     );
     if (selection) {
       const selectionName = selection.mesh.name;
-      if (e.ctrlKey) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey) {
         if (selectedMeshesNames.has(selectionName)) {
           selectedMeshesNames.delete(selectionName);
         } else {
