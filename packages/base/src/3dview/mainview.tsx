@@ -83,6 +83,8 @@ interface IStates {
   clipEnabled: boolean;
   explodedViewEnabled: boolean;
   explodedViewFactor: number;
+  turntableEnabled: boolean;
+  turntableSpeed: number;
   rotationSnapValue: number;
   translationSnapValue: number;
   transformMode: string | undefined;
@@ -124,6 +126,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
     this._raycaster.params.Line2 = { threshold: 50 };
 
+    const viewSettings = this._mainViewModel.viewSettings;
     this.state = {
       id: this._mainViewModel.id,
       loading: true,
@@ -135,6 +138,8 @@ export class MainView extends React.Component<IProps, IStates> {
       clipEnabled: false,
       explodedViewEnabled: false,
       explodedViewFactor: 0,
+      turntableEnabled: viewSettings.turntable === true,
+      turntableSpeed: (viewSettings.turntableSpeed as number | undefined) ?? 2,
       rotationSnapValue: 10,
       translationSnapValue: 1,
       transformMode: 'translate'
@@ -361,6 +366,7 @@ export class MainView extends React.Component<IProps, IStates> {
       );
       this._controls.autoRotate =
         this._mainViewModel.viewSettings.turntable === true;
+      this._controls.autoRotateSpeed = this.state.turntableSpeed;
 
       this._controls.target.set(
         this._scene.position.x,
@@ -1772,8 +1778,22 @@ export class MainView extends React.Component<IProps, IStates> {
     if (change.key === 'turntable') {
       const turntableEnabled = change.newValue as boolean | undefined;
 
-      if (turntableEnabled !== undefined && this._controls) {
-        this._controls.autoRotate = turntableEnabled;
+      if (turntableEnabled !== undefined) {
+        this.setState(old => ({ ...old, turntableEnabled }));
+        if (this._controls) {
+          this._controls.autoRotate = turntableEnabled;
+        }
+      }
+    }
+
+    if (change.key === 'turntableSpeed') {
+      const turntableSpeed = change.newValue as number | undefined;
+
+      if (turntableSpeed !== undefined) {
+        this.setState(old => ({ ...old, turntableSpeed }));
+        if (this._controls) {
+          this._controls.autoRotateSpeed = turntableSpeed;
+        }
       }
     }
   }
@@ -2097,6 +2117,13 @@ export class MainView extends React.Component<IProps, IStates> {
     this._setupExplodedView();
   };
 
+  private _handleTurntableSpeedChange = (
+    event: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const newValue = parseFloat(event.target.value);
+    this._mainViewModel.setViewSetting('turntableSpeed', newValue);
+  };
+
   render(): JSX.Element {
     const isTransformOrClipEnabled =
       this.state.transform || this.state.clipEnabled;
@@ -2147,7 +2174,9 @@ export class MainView extends React.Component<IProps, IStates> {
           }}
         />
 
-        {(isTransformOrClipEnabled || this.state.explodedViewEnabled) && (
+        {(isTransformOrClipEnabled ||
+          this.state.explodedViewEnabled ||
+          this.state.turntableEnabled) && (
           <div
             data-lm-suppress-shortcuts
             style={{
@@ -2260,6 +2289,26 @@ export class MainView extends React.Component<IProps, IStates> {
                   />
                   <span style={{ minWidth: '30px', textAlign: 'right' }}>
                     {this.state.explodedViewFactor}
+                  </span>
+                </div>
+              </div>
+            )}
+            {this.state.turntableEnabled && (
+              <div>
+                <div style={{ marginBottom: '4px' }}>Turntable speed:</div>
+                <div style={{ display: 'flex', alignItems: 'center' }}>
+                  <input
+                    aria-label="Turntable speed"
+                    type="range"
+                    min="0.1"
+                    max="10"
+                    step="0.1"
+                    value={this.state.turntableSpeed}
+                    onChange={this._handleTurntableSpeedChange}
+                    style={{ width: '120px', marginRight: '8px' }}
+                  />
+                  <span style={{ minWidth: '30px', textAlign: 'right' }}>
+                    {this.state.turntableSpeed.toFixed(1)}
                   </span>
                 </div>
               </div>
