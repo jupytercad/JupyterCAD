@@ -140,9 +140,9 @@ export class SketcherModel implements ISketcherModel {
     return circles;
   }
 
-  async save(fileName: string, plane: IPlane): Promise<void> {
+  async save(fileName: string, plane: IPlane): Promise<boolean> {
     if (!this._sharedModel) {
-      return;
+      return false;
     }
     if (!this._sharedModel.objectExists(fileName)) {
       const geometryList: (IGeomCircle | IGeomLineSegment)[] = [];
@@ -169,11 +169,13 @@ export class SketcherModel implements ISketcherModel {
         }
       };
       this._sharedModel?.addObject(newSketch);
+      return true;
     } else {
       showErrorMessage(
         'The object already exists',
         'There is an existing object with the same name.'
       );
+      return false;
     }
   }
 

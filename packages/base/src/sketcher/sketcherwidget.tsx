@@ -435,8 +435,13 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
 
   saveButtonOnClick = async (): Promise<void> => {
     if (this.state.sketchName) {
-      await this.props.model.save(this.state.sketchName, this.state.plane);
-      this.props.closeCallback.handler();
+      const saved = await this.props.model.save(
+        this.state.sketchName,
+        this.state.plane
+      );
+      if (saved) {
+        this.props.closeCallback.handler();
+      }
     }
   };
   render(): React.ReactNode {
