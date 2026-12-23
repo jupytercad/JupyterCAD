@@ -936,6 +936,18 @@ export function addCommands(
     rank: 10
   });
 
+  [
+    CommandIDs.copyObject,
+    CommandIDs.pasteObject,
+    CommandIDs.removeObject
+  ].forEach((command, index) => {
+    app.contextMenu.addItem({
+      command,
+      selector: '.jpcad-object-tree-item',
+      rank: index
+    });
+  });
+
   loadKeybindings(commands, keybindings);
 }
 
