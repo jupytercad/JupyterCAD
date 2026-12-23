@@ -6,6 +6,7 @@ import { ISignal, Signal } from '@lumino/signaling';
 import Ajv from 'ajv';
 
 import { IJCadContent, IJCadModel, IJCadObject } from './_interface/jcad';
+import { SCHEMA_VERSION } from './_interface/version';
 import { JupyterCadDoc } from './doc';
 import {
   Camera,
@@ -296,6 +297,7 @@ export class JupyterCadModel implements IJupyterCadModel {
 
   getContent(): IJCadContent {
     return {
+      schemaVersion: SCHEMA_VERSION,
       objects: this.sharedModel.objects,
       options: this.sharedModel.options
     };
