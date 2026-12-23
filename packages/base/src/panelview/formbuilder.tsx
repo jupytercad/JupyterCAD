@@ -127,6 +127,7 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
   }
 
   onFormSubmit = (e: ISubmitEvent<any>): void => {
+    this._edited = false;
     const internalData = { ...this.state.internalData };
     Object.entries(e.formData).forEach(([k, v]) => (internalData[k] = v));
     this.setState(
@@ -154,6 +155,18 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
           // Prevent any key press from propagating to other elements
           onKeyDown={(e: React.KeyboardEvent) => {
             e.stopPropagation();
+          }}
+          onChange={() => {
+            this._edited = true;
+          }}
+          onBlur={(e: React.FocusEvent) => {
+            if (
+              this.props.parentType === 'panel' &&
+              this._edited &&
+              !e.currentTarget.contains(e.relatedTarget)
+            ) {
+              submitRef.current?.click();
+            }
           }}
         >
           <div
@@ -225,4 +238,6 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
       return <div>{this.buildForm()}</div>;
     }
   }
+
+  private _edited = false;
 }
