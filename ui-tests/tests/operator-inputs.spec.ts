@@ -13,6 +13,9 @@ test('Should not cut an object with itself', async ({ page }) => {
     await dialog.getByRole('button', { name: 'Submit' }).click();
     await expect(dialog).toHaveCount(0);
   }
+  await expect(
+    page.locator('[data-test-id="react-tree-root"]').getByText('Sphere 1')
+  ).toBeVisible();
 
   await page.evaluate(() => {
     const { model } = window.jupyterapp.shell.currentWidget as any;
