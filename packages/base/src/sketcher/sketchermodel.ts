@@ -171,7 +171,9 @@ export class SketcherModel implements ISketcherModel {
       this._sharedModel?.addObject(newSketch);
       return true;
     } else {
-      Notification.error('There is an existing object with the same name.');
+      Notification.error('There is an existing object with the same name.', {
+        autoClose: 5000
+      });
       return false;
     }
   }
