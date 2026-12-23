@@ -228,6 +228,12 @@ class ObjectPropertiesReact extends React.Component<IProps, IStates> {
     _: IJupyterCadModel,
     changed: IJcadObjectDocChange
   ): void => {
+    const model = this.props.cpModel.jcadModel;
+    const { selectedObject } = this.state;
+    if (selectedObject && !model?.sharedModel.objectExists(selectedObject)) {
+      model?.syncSelected({});
+      return;
+    }
     this.setState(old => {
       if (old.selectedObject) {
         const jcadObject = this.props.cpModel.jcadModel?.getAllObject();
