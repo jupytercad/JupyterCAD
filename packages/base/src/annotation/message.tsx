@@ -51,7 +51,16 @@ export const Message = (props: IProps): JSX.Element => {
         )}
       </div>
       <div className="jcad-Annotation-Message-Content">
-        <p style={{ padding: 7, margin: 0 }}>{message}</p>
+        <p
+          style={{
+            padding: 7,
+            margin: 0,
+            whiteSpace: 'pre-wrap',
+            overflowWrap: 'anywhere'
+          }}
+        >
+          {message}
+        </p>
       </div>
     </div>
   );
