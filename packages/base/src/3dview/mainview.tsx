@@ -405,7 +405,8 @@ export class MainView extends React.Component<IProps, IStates> {
                 this._camera.rotation.y,
                 this._camera.rotation.z
               ],
-              up: this._camera.up.toArray([])
+              up: this._camera.up.toArray([]),
+              target: this._controls.target.toArray()
             },
             this._mainViewModel.id
           );
@@ -1479,10 +1480,11 @@ export class MainView extends React.Component<IProps, IStates> {
       // Sync camera
       const remoteCamera = remoteState.camera;
       if (remoteCamera?.value) {
-        const { position, rotation, up } = remoteCamera.value;
+        const { position, rotation, up, target } = remoteCamera.value;
         this._camera.position.set(position[0], position[1], position[2]);
         this._camera.rotation.set(rotation[0], rotation[1], rotation[2]);
         this._camera.up.set(up[0], up[1], up[2]);
+        this._controls.target.set(target[0], target[1], target[2]);
       }
     } else {
       // If we are unfollowing a remote user, we reset our camera to its old position
@@ -1495,10 +1497,12 @@ export class MainView extends React.Component<IProps, IStates> {
           const position = camera.position;
           const rotation = camera.rotation;
           const up = camera.up;
+          const target = camera.target;
 
           this._camera.position.set(position[0], position[1], position[2]);
           this._camera.rotation.set(rotation[0], rotation[1], rotation[2]);
           this._camera.up.set(up[0], up[1], up[2]);
+          this._controls.target.set(target[0], target[1], target[2]);
         }
       }
 
