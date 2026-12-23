@@ -18,6 +18,9 @@ class JCadExportHandler(APIHandler):
 
         root_dir = Path(self.contents_manager.root_dir).resolve()
         file_name = Path(to_os_path(ApiPath(file_name), str(root_dir)))
+        export_path = file_name.parent / export_name
+        if export_path.exists():
+            raise tornado.web.HTTPError(409, f"{export_name} already exists")
 
         with open(file_name, "r") as fobj:
             file_content = fobj.read()
@@ -42,7 +45,7 @@ class JCadExportHandler(APIHandler):
             outputs={},
         )
 
-        with open(Path(file_name).parents[0] / export_name, "w") as fobj:
+        with open(export_path, "w") as fobj:
             fobj.write(json.dumps(jcad, indent=2))
 
         self.finish(json.dumps({"done": True}))
