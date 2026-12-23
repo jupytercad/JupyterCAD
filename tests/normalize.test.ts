@@ -1,14 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from '@jest/globals';
 
 import { JupyterCadDoc } from '../packages/schema/src/doc';
 import { JupyterCadModel } from '../packages/schema/src/model';
 import { normalizeJCadContent } from '../packages/schema/src/normalize';
 
 const placement = { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 };
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = resolve(__dirname, '..');
 
 function content() {
   return {

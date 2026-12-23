@@ -1,5 +1,5 @@
 import Ajv from 'ajv';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from '@jest/globals';
 
 import forms from '../packages/schema/lib/_interface/forms.json';
 import jcadSchema from '../packages/schema/src/schema/jcad.json';

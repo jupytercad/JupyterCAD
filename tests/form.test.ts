@@ -1,12 +1,10 @@
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { createRequire } from 'node:module';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from '@jest/globals';
 
 import CustomArrayField from '../packages/base/src/panelview/customarrayfield';
 import forms from '../packages/schema/lib/_interface/forms.json';
 
-const require = createRequire(import.meta.url);
 const FormModule = require('@rjsf/core');
 const Form = FormModule.default ?? FormModule;
 const validatorModule = require('@rjsf/validator-ajv8');

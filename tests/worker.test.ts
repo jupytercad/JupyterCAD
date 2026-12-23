@@ -1,14 +1,13 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fileURLToPath, pathToFileURL } from 'node:url';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 
 import { _Box } from '../packages/occ-worker/src/occapi/box';
 import { _Chamfer } from '../packages/occ-worker/src/occapi/chamfer';
 import { setShapesFactory } from '../packages/occ-worker/src/occapi/common';
 import { _Fillet } from '../packages/occ-worker/src/occapi/fillet';
 
-const root = fileURLToPath(new URL('..', import.meta.url));
+const root = resolve(__dirname, '..');
 const placement = { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 };
 const boxParameters = {
   Length: 10,
@@ -38,9 +37,8 @@ beforeAll(async () => {
     root,
     'packages/opencascade/lib/jupytercad.opencascade.wasm'
   );
-  const { default: Module } = await import(
-    /* @vite-ignore */ pathToFileURL(modulePath).href
-  );
+  const ModuleModule = require(modulePath);
+  const Module = ModuleModule.default ?? ModuleModule;
   oc = await Module({ wasmBinary: readFileSync(wasmPath) });
   (globalThis as any).self = globalThis;
   (globalThis as any).occ = oc;
