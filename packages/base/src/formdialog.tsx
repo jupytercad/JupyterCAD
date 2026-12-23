@@ -87,4 +87,11 @@ export class FormDialog extends Dialog<IDict> {
     super({ title: options.title, body, buttons: [Dialog.cancelButton()] });
     this.addClass('jpcad-property-FormDialog');
   }
+
+  protected _evtKeydown(event: KeyboardEvent): void {
+    // Enter submits the form, Dialog would cancel it
+    if (event.key !== 'Enter') {
+      super._evtKeydown(event);
+    }
+  }
 }
