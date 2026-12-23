@@ -72,7 +72,11 @@ export class JupyterCadDoc
     const metadata = this._metadata.toJSON();
     const outputs = this._outputs.toJSON();
 
-    return JSON.stringify({ objects, options, metadata, outputs }, null, '  ');
+    return JSON.stringify(
+      { schemaVersion: SCHEMA_VERSION, objects, options, metadata, outputs },
+      null,
+      '  '
+    );
   }
 
   setSource(source: JSONObject | string): void {
