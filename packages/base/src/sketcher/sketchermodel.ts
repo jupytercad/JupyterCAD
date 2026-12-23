@@ -144,6 +144,7 @@ export class SketcherModel implements ISketcherModel {
     if (!this._sharedModel) {
       return false;
     }
+    this.stopEdit(true);
     if (!this._sharedModel.objectExists(fileName)) {
       const geometryList: (IGeomCircle | IGeomLineSegment)[] = [];
       this._circles.forEach(
