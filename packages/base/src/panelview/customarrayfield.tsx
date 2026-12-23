@@ -105,7 +105,7 @@ const CustomArrayField: React.FC<IProps> = props => {
     // every row has the same shape; empty distance inputs mean "inherit
     // the global Dist/Radius".
     const isPlain = typeof value !== 'object' || value === null;
-    const obj = isPlain ? { index: value } : value ?? {};
+    const obj = isPlain ? { index: value } : (value ?? {});
     const plainIndex = isPlain ? (value as number) : undefined;
     return (
       <fieldset className="array-item-object">
