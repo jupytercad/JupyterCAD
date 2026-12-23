@@ -249,6 +249,14 @@ export class JupyterCadPanel extends SplitPanel {
     this._view.set('transform', value);
   }
 
+  get turntable(): boolean {
+    return this._view.get('turntable') as boolean;
+  }
+
+  set turntable(value: boolean) {
+    this._view.set('turntable', value);
+  }
+
   get consoleOpened(): boolean {
     return this._consoleOpened;
   }

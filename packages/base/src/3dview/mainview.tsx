@@ -359,6 +359,8 @@ export class MainView extends React.Component<IProps, IStates> {
         this._camera,
         this._renderer.domElement
       );
+      this._controls.autoRotate =
+        this._mainViewModel.viewSettings.turntable === true;
 
       this._controls.target.set(
         this._scene.position.x,
@@ -1764,6 +1766,14 @@ export class MainView extends React.Component<IProps, IStates> {
             );
           }
         );
+      }
+    }
+
+    if (change.key === 'turntable') {
+      const turntableEnabled = change.newValue as boolean | undefined;
+
+      if (turntableEnabled !== undefined && this._controls) {
+        this._controls.autoRotate = turntableEnabled;
       }
     }
   }

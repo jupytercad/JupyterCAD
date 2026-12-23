@@ -13,7 +13,12 @@ import { showErrorMessage, WidgetTracker } from '@jupyterlab/apputils';
 import { ICompletionProviderManager } from '@jupyterlab/completer';
 import { PathExt } from '@jupyterlab/coreutils';
 import { ITranslator } from '@jupyterlab/translation';
-import { filterIcon, redoIcon, undoIcon } from '@jupyterlab/ui-components';
+import {
+  filterIcon,
+  redoIcon,
+  refreshIcon,
+  undoIcon
+} from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
 import { JSONObject } from '@lumino/coreutils';
 import { Menu } from '@lumino/widgets';
@@ -603,6 +608,32 @@ export function addCommands(
     commands.notifyCommandChanged(CommandIDs.wireframe);
   });
 
+  commands.addCommand(CommandIDs.turntable, {
+    label: trans.__('Toggle Turntable View'),
+    isEnabled: () => {
+      return tracker.currentWidget !== null;
+    },
+    isToggled: () => {
+      const current = tracker.currentWidget?.content;
+      return current?.turntable || false;
+    },
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: async () => {
+      const current = tracker.currentWidget?.content;
+
+      if (!current) {
+        return;
+      }
+      current.turntable = !current.turntable;
+      commands.notifyCommandChanged(CommandIDs.turntable);
+    },
+    icon: refreshIcon
+  });
+
+  tracker.currentChanged.connect(() => {
+    commands.notifyCommandChanged(CommandIDs.turntable);
+  });
+
   commands.addCommand(CommandIDs.transform, {
     label: trans.__('Toggle Transform Controls'),
     isEnabled: () => {
@@ -1010,6 +1041,7 @@ export namespace CommandIDs {
   export const union = 'jupytercad:union';
   export const intersection = 'jupytercad:intersection';
   export const wireframe = 'jupytercad:wireframe';
+  export const turntable = 'jupytercad:turntable';
   export const transform = 'jupytercad:transform';
 
   export const copyObject = 'jupytercad:copyObject';

@@ -1,0 +1,43 @@
+import { expect, test } from '@jupyterlab/galata';
+
+test.use({ autoGoto: false });
+
+test('Should toggle turntable auto-rotation', async ({ page }) => {
+  await page.goto();
+  await page.getByTitle('Create a new JCAD Editor').first().click();
+  await page.locator('div.jpcad-Spinner').waitFor({ state: 'hidden' });
+
+  const readCameraPosition = async (): Promise<number[] | undefined> => {
+    return page.evaluate(() => {
+      const widget = window.jupyterapp.shell.currentWidget as any;
+      return widget.model.localState?.camera?.value?.position as
+        number[] | undefined;
+    });
+  };
+
+  const button = page.getByTitle('Toggle Turntable View');
+  await expect(button).toBeVisible();
+  await button.click();
+
+  const toggledButton = page
+    .locator('.jp-CommandToolbarButton.lm-mod-toggled')
+    .filter({ has: button });
+  await expect(toggledButton).toHaveCount(1);
+
+  await page.waitForTimeout(350);
+  const firstPosition = await readCameraPosition();
+  await page.waitForTimeout(350);
+  const secondPosition = await readCameraPosition();
+
+  expect(firstPosition).toBeDefined();
+  expect(secondPosition).toBeDefined();
+  expect(secondPosition).not.toEqual(firstPosition);
+
+  await button.click();
+  await expect(toggledButton).toHaveCount(0);
+
+  await page.waitForTimeout(250);
+  const stoppedPosition = await readCameraPosition();
+  await page.waitForTimeout(350);
+  expect(await readCameraPosition()).toEqual(stoppedPosition);
+});
