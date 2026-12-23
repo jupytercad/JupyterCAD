@@ -117,10 +117,8 @@ class CadDocument(CommWidget):
 
         if filePath is not None:
             path = filePath
-            file_name = Path(path).name
-            try:
-                ext = file_name.split(".")[1].lower()
-            except Exception:
+            ext = Path(path).suffix[1:].lower()
+            if not ext:
                 raise ValueError("Can not detect file extension!")
             if ext == "fcstd":
                 format = "base64"
