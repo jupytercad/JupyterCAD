@@ -64,7 +64,7 @@ class YJCad(YBaseDoc):
             raise ValueError(f"Cannot load file version {file_version}")
 
         newObj = []
-        for obj in valueDict["objects"]:
+        for obj in valueDict.get("objects", []):
             newObj.append(Map(obj))
 
         self._yobjects.clear()
