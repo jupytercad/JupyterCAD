@@ -2120,6 +2120,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
         {(isTransformOrClipEnabled || this.state.explodedViewEnabled) && (
           <div
+            data-lm-suppress-shortcuts
             style={{
               position: 'absolute',
               bottom: '10px',

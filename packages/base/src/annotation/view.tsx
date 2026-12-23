@@ -51,6 +51,7 @@ export const Annotation = (props: IAnnotationProps): JSX.Element => {
       </div>
       <div className="jcad-Annotation-Message">
         <textarea
+          data-lm-suppress-shortcuts
           rows={3}
           placeholder={'Ctrl+Enter to submit'}
           value={messageContent}
