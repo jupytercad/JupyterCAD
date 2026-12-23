@@ -313,7 +313,14 @@ export function addCommands(
         : false;
     },
     describedBy: { args: { type: 'object', properties: {} } },
-    execute: () => Private.removeConsole(tracker)
+    execute: () => {
+      Private.removeConsole(tracker);
+      commands.notifyCommandChanged(CommandIDs.toggleConsole);
+    }
+  });
+
+  tracker.currentChanged.connect(() => {
+    commands.notifyCommandChanged(CommandIDs.toggleConsole);
   });
 
   commands.addCommand(CommandIDs.invokeCompleter, {
@@ -711,6 +718,10 @@ export function addCommands(
       // Notify change so that toggle button for transform disables if needed
       commands.notifyCommandChanged(CommandIDs.transform);
     }
+  });
+
+  tracker.currentChanged.connect(() => {
+    commands.notifyCommandChanged(CommandIDs.updateExplodedView);
   });
 
   commands.addCommand(CommandIDs.updateCameraSettings, {
