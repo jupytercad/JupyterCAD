@@ -38,7 +38,7 @@ const SuggestionUserIcon = (props: ISuggestionUserIconProps): JSX.Element => {
 
   return (
     <div
-      title={`Created at: ${user?.display_name ?? ''}`}
+      title={`Created by: ${user?.display_name ?? ''}`}
       className={'jcad-suggestion-tree-node-user'}
       style={{
         backgroundColor: showAvatar ? undefined : (user?.color ?? '#999999')
