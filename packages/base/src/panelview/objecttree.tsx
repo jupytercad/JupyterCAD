@@ -401,7 +401,10 @@ class ObjectTreeReact extends React.Component<IProps, IStates> {
           nodes={data}
           openNodes={openNodes}
           selectedNodes={selectedNodeIds}
-          messages={{ noData: 'No data' }}
+          messages={{
+            noData:
+              'This file is empty. Add a shape or a sketch from the toolbar.'
+          }}
           theme={'labTheme'}
           themes={TREE_THEMES}
           onToggleSelectedNodes={id => {
