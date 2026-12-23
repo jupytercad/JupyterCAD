@@ -190,6 +190,8 @@ export class MainView extends React.Component<IProps, IStates> {
       this
     );
     this._controls.dispose();
+    this._renderer.dispose();
+    this._renderer.forceContextLoss();
 
     this._model.themeChanged.disconnect(this._handleThemeChange, this);
     this._model.sharedOptionsChanged.disconnect(
