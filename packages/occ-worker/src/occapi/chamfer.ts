@@ -36,9 +36,48 @@ export function _Chamfer(
 
     const chamferBuilder = new oc.BRepFilletAPI_MakeChamfer(base.occShape);
     const edgeList = Array.isArray(Edge) ? Edge : [Edge];
-    for (const edgeIdx of edgeList) {
-      const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIdx + 1));
-      chamferBuilder.Add_2(Dist, e);
+
+    // Lazily built map of edge -> adjacent faces, used to resolve the
+    // reference face of asymmetric (per-edge distance) chamfers
+    let ancestorMap: any = null;
+    let faceMap: any = null;
+    const referenceFace = (e: any, faceIndex?: number) => {
+      if (faceIndex !== undefined) {
+        if (!faceMap) {
+          faceMap = new oc.TopTools_IndexedMapOfShape_1();
+          oc.TopExp.MapShapes_1(
+            base.occShape,
+            oc.TopAbs_ShapeEnum.TopAbs_FACE as any,
+            faceMap
+          );
+        }
+        return oc.TopoDS.Face_1(faceMap.FindKey(faceIndex + 1));
+      }
+      if (!ancestorMap) {
+        ancestorMap = new oc.TopTools_IndexedDataMapOfShapeListOfShape_1();
+        oc.TopExp.MapShapesAndAncestors(
+          base.occShape,
+          oc.TopAbs_ShapeEnum.TopAbs_EDGE as any,
+          oc.TopAbs_ShapeEnum.TopAbs_FACE as any,
+          ancestorMap
+        );
+      }
+      const ancestors = ancestorMap.FindFromIndex(ancestorMap.FindIndex(e));
+      return oc.TopoDS.Face_1(ancestors.First_1());
+    };
+
+    for (const entry of edgeList) {
+      const edgeIndex = typeof entry === 'number' ? entry : entry.index;
+      const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIndex + 1));
+      if (typeof entry === 'number') {
+        // Plain index: symmetric chamfer from the global Dist parameter
+        chamferBuilder.Add_2(Dist, e);
+      } else {
+        // Per-edge distances: d1 on the reference face, d2 on the other
+        // adjacent face (d2 defaults to d1 for a symmetric chamfer)
+        const face = referenceFace(e, entry.face);
+        chamferBuilder.Add_3(entry.d1, entry.d2 ?? entry.d1, e, face);
+      }
     }
 
     chamferBuilder.Build(new oc.Message_ProgressRange_1());
