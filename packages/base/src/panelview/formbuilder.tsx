@@ -156,15 +156,7 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
             e.stopPropagation();
           }}
         >
-          <div
-            className="jpcad-property-outer jp-scrollbar-tiny"
-            onKeyUp={(e: React.KeyboardEvent) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                submitRef.current?.click();
-              }
-            }}
-          >
+          <div className="jpcad-property-outer jp-scrollbar-tiny">
             <WrappedFormComponent
               schema={schema}
               uiSchema={this.generateUiSchema(this.props.schema)}
