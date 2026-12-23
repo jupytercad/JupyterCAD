@@ -184,6 +184,12 @@ class CadDocument(CommWidget):
         if self._objects_array is not None and not self.check_exist(new_object.name):
             obj_dict = json.loads(new_object.model_dump_json())
             obj_dict["visible"] = True
+            parameters = obj_dict["parameters"]
+            dependencies = [
+                parameters[key] for key in ("Base", "Tool") if key in parameters
+            ] + parameters.get("Shapes", [])
+            if dependencies:
+                obj_dict["dependencies"] = dependencies
             new_map = Map(obj_dict)
             self._objects_array.append(new_map)
         else:
