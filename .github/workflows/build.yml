@@ -65,6 +65,10 @@ jobs:
           jupyter labextension list 2>&1 | grep -ie "jupytercad-core.*OK"
           jupyter labextension list 2>&1 | grep -ie "jupytercad-lab.*OK"
 
+      - name: Run unit tests
+        shell: bash -l {0}
+        run: yarn test
+
       - name: Test import
         shell: bash -l {0}
         run: python -c "import jupytercad_app"

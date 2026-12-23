@@ -43,7 +43,9 @@
     "prettier:check": "prettier --list-different \"**/*{.ts,.tsx,.js,.jsx,.css,.json,.md,.yml}\"",
     "lint:check": "jlpm run prettier:check && jlpm run eslint:check",
     "lint": "jlpm run prettier && jlpm run eslint",
-    "test": "lerna run test",
+    "test": "lerna run test && jlpm test:unit && jlpm test:python",
+    "test:unit": "vitest run --config tests/vitest.config.ts",
+    "test:python": "python tests/run_python_tests.py",
     "dev": "python scripts/dev-install.py",
     "build:packages": "python scripts/build_packages.py",
     "watch:lib": "lerna run --stream watch",
@@ -77,6 +79,7 @@
     "stylelint-csstree-validator": "^3.0.0",
     "stylelint-prettier": "^4.0.0",
     "typescript": "^5",
+    "vitest": "^2.1.9",
     "webpack": "^5.76.3"
   }
 }
