@@ -31,6 +31,9 @@ export const Annotation = (props: IAnnotationProps): JSX.Element => {
   }
 
   const submitMessage = () => {
+    if (!messageContent.trim()) {
+      return;
+    }
     model.addContent(itemId, messageContent);
     setMessageContent('');
   };
@@ -56,7 +59,7 @@ export const Annotation = (props: IAnnotationProps): JSX.Element => {
           value={messageContent}
           onChange={e => setMessageContent(e.currentTarget.value)}
           onKeyDown={e => {
-            if (e.ctrlKey && e.key === 'Enter') {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
               submitMessage();
             }
           }}
