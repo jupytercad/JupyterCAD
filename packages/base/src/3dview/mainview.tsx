@@ -1976,6 +1976,13 @@ export class MainView extends React.Component<IProps, IStates> {
 
   private _updateClipping() {
     if (this._clipSettings.enabled) {
+      const box = this._boundingGroup
+        .clone()
+        .expandByScalar(-0.01 * (this._refLength ?? 0));
+      if (!box.intersectsPlane(this._clippingPlane)) {
+        box.getCenter(this._clippingPlaneMeshControl.position);
+      }
+
       this._renderer.localClippingEnabled = true;
       this._clipPlaneTransformControls.enabled = true;
       this._clipPlaneTransformControls.visible = true;
