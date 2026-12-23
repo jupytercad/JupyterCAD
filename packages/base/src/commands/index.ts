@@ -63,10 +63,21 @@ import {
   PARTS
 } from './tools';
 
+const requireObjects = (count: number) => (model: IJupyterCadModel) =>
+  model.getAllObject().length < count
+    ? `Create at least ${count} object${count > 1 ? 's' : ''} first.`
+    : undefined;
+
+const requireEdge = (model: IJupyterCadModel) =>
+  getSelectedEdges(model.localState?.selected?.value)
+    ? undefined
+    : 'Select at least one edge first.';
+
 const OPERATORS = {
   cut: {
     title: 'Cut parameters',
     shape: 'Part::Cut',
+    getMissing: requireObjects(2),
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selected = model.localState?.selected?.value || {};
@@ -87,6 +98,7 @@ const OPERATORS = {
   extrusion: {
     title: 'Extrusion parameters',
     shape: 'Part::Extrusion',
+    getMissing: requireObjects(1),
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selected = model.localState?.selected?.value || {};
@@ -108,6 +120,7 @@ const OPERATORS = {
   union: {
     title: 'Fuse parameters',
     shape: 'Part::MultiFuse',
+    getMissing: requireObjects(2),
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selected = model.localState?.selected?.value || {};
@@ -133,6 +146,7 @@ const OPERATORS = {
   intersection: {
     title: 'Intersection parameters',
     shape: 'Part::MultiCommon',
+    getMissing: requireObjects(2),
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selected = model.localState?.selected?.value || {};
@@ -152,6 +166,7 @@ const OPERATORS = {
   chamfer: {
     title: 'Chamfer parameters',
     shape: 'Part::Chamfer',
+    getMissing: requireEdge,
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selectedEdges = getSelectedEdges(model.localState?.selected?.value);
@@ -170,6 +185,7 @@ const OPERATORS = {
   fillet: {
     title: 'Fillet parameters',
     shape: 'Part::Fillet',
+    getMissing: requireEdge,
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const sel = getSelectedEdges(model.localState?.selected?.value);
@@ -1079,6 +1095,11 @@ namespace Private {
         return;
       }
       const op = OPERATORS[operator];
+      const missing = op.getMissing(current.model);
+      if (missing) {
+        showErrorMessage(`Cannot apply ${operator}`, missing);
+        return;
+      }
 
       // Fill form schema with available objects
       const form_schema = JSON.parse(JSON.stringify(FORM_SCHEMA[op.shape]));
