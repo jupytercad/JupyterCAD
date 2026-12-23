@@ -84,8 +84,7 @@ export class SuggestionModel {
       });
       this._rootDocId = `${session.format}:${session.type}:${session.fileId}`;
       this._allForks = await this._forkManager.getAllForks(this._rootDocId);
-      this._currentForkId = undefined;
-      this._forkSwitched.emit(undefined);
+      this._forkSwitched.emit(this._currentForkId);
     }
 
     if (this._jupytercadModel?.currentUserId) {
@@ -192,6 +191,16 @@ export class SuggestionModel {
       this._forkSwitched.emit(forkId);
     }
   }
+
+  private get _currentForkId(): string | undefined {
+    return this._jupytercadModel && this._forkIds.get(this._jupytercadModel);
+  }
+  private set _currentForkId(forkId: string | undefined) {
+    if (this._jupytercadModel) {
+      this._forkIds.set(this._jupytercadModel, forkId);
+    }
+  }
+
   private _toggleSplitScreen(enabled: boolean): void {
     const current = this._tracker.currentWidget as any;
 
@@ -235,7 +244,7 @@ export class SuggestionModel {
   private _forkProvider?: IForkProvider;
   private _currentSession?: ISessionModel;
   private _contentProvider?: ICollaborativeContentProvider;
-  private _currentForkId: string | undefined;
+  private _forkIds = new WeakMap<IJupyterCadModel, string | undefined>();
   private _currentUser?: IUserData;
 }
 
