@@ -490,9 +490,12 @@ export class MainView extends React.Component<IProps, IStates> {
       });
       // Update the currently transformed object in the shared model once finished moving
       this._transformControls.addEventListener('mouseUp', async () => {
-        const updatedObject = this._selectedMeshes[0];
+        const updatedObject = this._transformControls.object;
+        if (!updatedObject) {
+          return;
+        }
 
-        const objectName = updatedObject.name;
+        const objectName = updatedObject.userData.jcObject.name;
 
         const updatedPosition = new THREE.Vector3();
         updatedObject.getWorldPosition(updatedPosition);
@@ -537,16 +540,16 @@ export class MainView extends React.Component<IProps, IStates> {
             }
           );
           // If the dry run failed, we bring back the object to its original position
-          if (!done && updatedObject.parent) {
+          if (!done) {
             const origPosition = obj.parameters.Placement.Position;
 
             // Undo positioning
-            updatedObject.parent.position.copy(new THREE.Vector3(0, 0, 0));
-            updatedObject.parent.applyQuaternion(updatedQuaternion.invert());
+            updatedObject.position.copy(new THREE.Vector3(0, 0, 0));
+            updatedObject.applyQuaternion(updatedQuaternion.invert());
 
             // Redo original positioning
-            updatedObject.parent.applyQuaternion(getQuaternion(obj));
-            updatedObject.parent.position.copy(
+            updatedObject.applyQuaternion(getQuaternion(obj));
+            updatedObject.position.copy(
               new THREE.Vector3(
                 origPosition[0],
                 origPosition[1],
@@ -1385,10 +1388,8 @@ export class MainView extends React.Component<IProps, IStates> {
         if (selectedMesh.parent?.name) {
           const parentName = selectedMesh.parent.name;
 
-          // Not using getObjectByName, we want the full group
-          // TODO Improve this detection of the full group. startsWith looks brittle
-          const parent = this._meshGroup?.children.find(child =>
-            child.name.startsWith(parentName)
+          const parent = this._meshGroup?.children.find(
+            child => child.name === parentName
           );
 
           if (parent) {
@@ -1401,10 +1402,8 @@ export class MainView extends React.Component<IProps, IStates> {
         return;
       }
 
-      // Not using getObjectByName, we want the full group
-      // TODO Improve this detection of the full group. startsWith looks brittle
-      const selectedMesh = this._meshGroup?.children.find(child =>
-        child.name.startsWith(selectedMeshName)
+      const selectedMesh = this._meshGroup?.children.find(
+        child => child.name === `${selectedMeshName}-group`
       );
 
       if (selectedMesh) {
