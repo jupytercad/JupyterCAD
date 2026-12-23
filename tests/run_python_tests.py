@@ -14,9 +14,13 @@ def main() -> int:
 
     suite = unittest.TestSuite()
     for package in PACKAGES:
+        start_dir = ROOT / "python" / package / "tests"
+        # Python 3.10 keeps discovery state on the shared default loader.
+        # Use a fresh loader and an explicit top level for each package.
         suite.addTests(
-            unittest.defaultTestLoader.discover(
-                str(ROOT / "python" / package / "tests")
+            unittest.TestLoader().discover(
+                start_dir=str(start_dir),
+                top_level_dir=str(start_dir),
             )
         )
 
