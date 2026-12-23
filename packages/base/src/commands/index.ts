@@ -915,6 +915,18 @@ export function addCommands(
       }
       const jcadModel = current.model;
       const newObject = { ...clipboard, name: newName, visible: true };
+      const placement = clipboard.parameters?.Placement;
+      if (placement) {
+        const size = 1.5 * Math.cbrt(clipboard.shapeMetadata?.mass ?? 0) || 1;
+        const [x, y, z] = placement.Position;
+        newObject.parameters = {
+          ...clipboard.parameters,
+          Placement: {
+            ...placement,
+            Position: [x + (counter - 1) * Number(size.toPrecision(2)), y, z]
+          }
+        };
+      }
       sharedModel.addObject(newObject);
       jcadModel.syncSelected({ [newObject.name]: { type: 'shape' } }, uuid());
     }
