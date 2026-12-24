@@ -26,7 +26,7 @@
   },
   {
     "command": "jupytercad:wireframe",
-    "keys": ["Alt W"],
+    "keys": ["Alt Shift W"],
     "selector": ".data-jcad-keybinding"
   },
   {
