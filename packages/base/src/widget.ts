@@ -73,6 +73,17 @@ export class JupyterCadOutputWidget
     });
     this.resizeObserver.observe(this.node);
 
+    // Scroll the notebook instead of zooming until the view is clicked
+    this.node.addEventListener(
+      'wheel',
+      event => {
+        if (!this.node.contains(document.activeElement)) {
+          event.stopPropagation();
+        }
+      },
+      true
+    );
+
     this.model.disposed.connect(() => this.dispose());
   }
 
