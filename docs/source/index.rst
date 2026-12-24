@@ -20,7 +20,6 @@ Table of contents
    :maxdepth: 2
 
    install
-   app
    extension
    python_api
    collab.rst
