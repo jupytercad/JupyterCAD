@@ -22,6 +22,7 @@ import { TransformControls } from 'three/examples/jsm/controls/TransformControls
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { ViewHelper } from 'three/examples/jsm/helpers/ViewHelper';
+import { v4 as uuid } from 'uuid';
 
 import { FloatingAnnotation } from '../annotation';
 import { getCSSVariableColor, throttle } from '../tools';
@@ -246,7 +247,9 @@ export class MainView extends React.Component<IProps, IStates> {
           );
         }
 
-        this._mainViewModel.addAnnotation({
+        const id = uuid();
+        this._newAnnotation = `annotation_${id}`;
+        this._mainViewModel.addAnnotation(id, {
           position: [position.x, position.y, position.z],
           label: 'New annotation',
           contents: [],
@@ -2122,8 +2125,7 @@ export class MainView extends React.Component<IProps, IStates> {
               <FloatingAnnotation
                 itemId={key}
                 model={this._model.annotationModel}
-                open={false}
-                // open={annotation.open} // TODO: "open" missing from the IAnnotation interface?
+                open={key === this._newAnnotation}
               />
             </div>
           );
@@ -2335,6 +2337,7 @@ export class MainView extends React.Component<IProps, IStates> {
   private _viewHelperDiv: HTMLDivElement | null = null;
   private _collaboratorPointers: IDict<IPointer>;
   private _contextMenu: ContextMenu;
+  private _newAnnotation: string;
   private _loadingTimeout: ReturnType<typeof setTimeout> | null;
   private _sliderPos = 0;
   private _slideInit = false;
