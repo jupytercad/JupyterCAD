@@ -255,7 +255,7 @@ export class MainView extends React.Component<IProps, IStates> {
       },
       label: 'Add annotation',
       isEnabled: () => {
-        return !!this._pointer3D;
+        return !!this._pointer3D && !!this._model.annotationModel;
       }
     });
     this._contextMenu = new ContextMenu({ commands });
