@@ -25,7 +25,6 @@ import {
 } from '@lumino/coreutils';
 import { IDisposable } from '@lumino/disposable';
 import { ISignal, Signal } from '@lumino/signaling';
-import { v4 as uuid } from 'uuid';
 
 export class MainViewModel implements IDisposable {
   constructor(options: MainViewModel.IOptions) {
@@ -288,8 +287,8 @@ export class MainViewModel implements IDisposable {
     }
   }
 
-  addAnnotation(value: IAnnotation): void {
-    this._jcadModel.annotationModel?.addAnnotation(uuid(), value);
+  addAnnotation(id: string, value: IAnnotation): void {
+    this._jcadModel.annotationModel?.addAnnotation(id, value);
   }
 
   private _postMessage(msg: Omit<IWorkerMessage, 'id'>) {

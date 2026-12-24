@@ -79,6 +79,13 @@ export const FloatingAnnotation = (
   const { itemId, model } = props;
 
   const [open, setOpen] = React.useState(props.open);
+  const annotationRef = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (open) {
+      annotationRef.current?.querySelector('textarea')?.focus();
+    }
+  }, [open]);
 
   // Function that either
   // - opens the annotation if `open`
@@ -103,6 +110,7 @@ export const FloatingAnnotation = (
         onClick={() => setOpenOrDelete(!open)}
       ></div>
       <div
+        ref={annotationRef}
         className="jcad-FloatingAnnotation"
         style={{ visibility: open ? 'visible' : 'hidden' }}
       >
