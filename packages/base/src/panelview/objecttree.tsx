@@ -402,8 +402,9 @@ class ObjectTreeReact extends React.Component<IProps, IStates> {
           openNodes={openNodes}
           selectedNodes={selectedNodeIds}
           messages={{
-            noData:
-              'This file is empty. Add a shape or a sketch from the toolbar.'
+            noData: this.props.cpModel.jcadModel
+              ? 'This file is empty. Add a shape or a sketch from the toolbar.'
+              : 'Open or create a file to see its objects.'
           }}
           theme={'labTheme'}
           themes={TREE_THEMES}
