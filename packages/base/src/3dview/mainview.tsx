@@ -160,11 +160,17 @@ export class MainView extends React.Component<IProps, IStates> {
     );
     this._transformControls.translationSnap = this.state.translationSnapValue;
     this._keyDownHandler = (event: KeyboardEvent) => {
-      if (event.key === 'r') {
-        const newMode = this._transformControls.mode || 'translate';
-        if (this.state.transformMode !== newMode) {
-          this.setState({ transformMode: newMode });
-        }
+      if (
+        event.key === 'r' &&
+        (this._clipSettings.enabled || this._transformControls.enabled)
+      ) {
+        event.preventDefault();
+        event.stopPropagation();
+        const transformMode =
+          this.state.transformMode === 'rotate' ? 'translate' : 'rotate';
+        this._clipPlaneTransformControls.setMode(transformMode);
+        this._transformControls.setMode(transformMode);
+        this.setState({ transformMode });
       }
     };
     document.addEventListener('keydown', this._keyDownHandler);
@@ -348,10 +354,6 @@ export class MainView extends React.Component<IProps, IStates> {
       this._renderer.domElement.addEventListener('contextmenu', e => {
         e.preventDefault();
         e.stopPropagation();
-      });
-
-      document.addEventListener('keydown', e => {
-        this._onKeyDown(e);
       });
 
       // Not enabling damping since it makes the syncing between cameraL and camera trickier
@@ -897,27 +899,6 @@ export class MainView extends React.Component<IProps, IStates> {
     } else {
       this._updateSelected({});
       this._model.syncSelected({}, this._mainViewModel.id);
-    }
-  }
-
-  private _onKeyDown(event: KeyboardEvent) {
-    // TODO Make these Lumino commands? Or not?
-    if (this._clipSettings.enabled || this._transformControls.enabled) {
-      const toggleMode = (control: any) => {
-        control.setMode(control.mode === 'rotate' ? 'translate' : 'rotate');
-      };
-
-      if (event.key === 'r' && this._clipSettings.enabled) {
-        event.preventDefault();
-        event.stopPropagation();
-        toggleMode(this._clipPlaneTransformControls);
-      }
-
-      if (event.key === 'r' && this._transformControls.enabled) {
-        event.preventDefault();
-        event.stopPropagation();
-        toggleMode(this._transformControls);
-      }
     }
   }
 
@@ -2090,6 +2071,7 @@ export class MainView extends React.Component<IProps, IStates> {
   render(): JSX.Element {
     const isTransformOrClipEnabled =
       this.state.transform || this.state.clipEnabled;
+    const showSnap = this.state.transform;
     return (
       <div
         className="jcad-Mainview data-jcad-keybinding"
@@ -2161,7 +2143,8 @@ export class MainView extends React.Component<IProps, IStates> {
                     ? 'Press R to switch to translation mode'
                     : 'Press R to switch to rotation mode'}
                 </div>
-                {this.state.transformMode === 'translate' &&
+                {showSnap &&
+                  this.state.transformMode === 'translate' &&
                   this._refLength && (
                     <div>
                       <label style={{ marginRight: '8px' }}>
@@ -2200,7 +2183,7 @@ export class MainView extends React.Component<IProps, IStates> {
                     </div>
                   )}
 
-                {this.state.transformMode === 'rotate' && (
+                {showSnap && this.state.transformMode === 'rotate' && (
                   <div>
                     <label style={{ marginRight: '8px' }}>
                       Rotation Snap (°):
