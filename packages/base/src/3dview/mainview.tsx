@@ -647,7 +647,6 @@ export class MainView extends React.Component<IProps, IStates> {
     }
 
     this._updateTurntable();
-    this.updateCameraRotation();
     this._controls.update(delta);
     this._renderer.setRenderTarget(null);
     this._renderer.clear();
@@ -682,6 +681,7 @@ export class MainView extends React.Component<IProps, IStates> {
     this._renderer.render(this._scene, this._camera);
 
     this._viewHelper.render(this._renderer);
+    this.updateCameraRotation(delta);
   };
 
   resizeCanvasToDisplaySize = (): void => {
@@ -733,7 +733,7 @@ export class MainView extends React.Component<IProps, IStates> {
       this.state.turntableEnabled && this._controls.enabled && !following;
   }
 
-  private updateCameraRotation() {
+  private updateCameraRotation(delta: number) {
     if (this._targetPosition && this._camera && this._controls) {
       const currentTarget = this._controls.target.clone();
       const rotationSpeed = 0.1;
@@ -743,6 +743,8 @@ export class MainView extends React.Component<IProps, IStates> {
       if (currentTarget.distanceTo(this._targetPosition) < 0.01) {
         this._targetPosition = null;
       }
+
+      this._controls.update(delta);
     }
   }
 
