@@ -15,8 +15,9 @@ import { PathExt } from '@jupyterlab/coreutils';
 import { ITranslator } from '@jupyterlab/translation';
 import {
   filterIcon,
+  pauseIcon,
   redoIcon,
-  refreshIcon,
+  runIcon,
   undoIcon
 } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
@@ -627,7 +628,7 @@ export function addCommands(
       current.turntable = !current.turntable;
       commands.notifyCommandChanged(CommandIDs.turntable);
     },
-    icon: refreshIcon
+    icon: () => (tracker.currentWidget?.content.turntable ? pauseIcon : runIcon)
   });
 
   tracker.currentChanged.connect(() => {

@@ -20,6 +20,10 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
   const button = page.getByTitle('Toggle Turntable View');
   const speed = page.getByRole('slider', { name: 'Turntable speed' });
   await expect(button).toBeVisible();
+  await expect(button.locator('svg')).toHaveAttribute(
+    'data-icon',
+    'ui-components:run'
+  );
   await expect(speed).toHaveCount(0);
   await button.click();
 
@@ -27,6 +31,10 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
     .locator('.jp-CommandToolbarButton.lm-mod-toggled')
     .filter({ has: button });
   await expect(toggledButton).toHaveCount(1);
+  await expect(button.locator('svg')).toHaveAttribute(
+    'data-icon',
+    'ui-components:pause'
+  );
   await expect(speed).toBeVisible();
   await expect(speed).toHaveValue('2');
 
@@ -50,6 +58,10 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
 
   await button.click();
   await expect(toggledButton).toHaveCount(0);
+  await expect(button.locator('svg')).toHaveAttribute(
+    'data-icon',
+    'ui-components:run'
+  );
   await expect(speed).toHaveCount(0);
 
   await page.waitForTimeout(250);

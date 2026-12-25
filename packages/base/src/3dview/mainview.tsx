@@ -646,7 +646,9 @@ export class MainView extends React.Component<IProps, IStates> {
       this._viewHelper.update(delta);
     }
 
-    this._controls.update();
+    this._updateTurntable();
+    this.updateCameraRotation();
+    this._controls.update(delta);
     this._renderer.setRenderTarget(null);
     this._renderer.clear();
 
@@ -680,7 +682,6 @@ export class MainView extends React.Component<IProps, IStates> {
     this._renderer.render(this._scene, this._camera);
 
     this._viewHelper.render(this._renderer);
-    this.updateCameraRotation();
   };
 
   resizeCanvasToDisplaySize = (): void => {
@@ -724,6 +725,14 @@ export class MainView extends React.Component<IProps, IStates> {
     );
   }
 
+  private _updateTurntable() {
+    const remoteUser = this._model.localState?.remoteUser;
+    const following = remoteUser !== undefined && remoteUser !== null;
+
+    this._controls.autoRotate =
+      this.state.turntableEnabled && this._controls.enabled && !following;
+  }
+
   private updateCameraRotation() {
     if (this._targetPosition && this._camera && this._controls) {
       const currentTarget = this._controls.target.clone();
@@ -734,8 +743,6 @@ export class MainView extends React.Component<IProps, IStates> {
       if (currentTarget.distanceTo(this._targetPosition) < 0.01) {
         this._targetPosition = null;
       }
-
-      this._controls.update();
     }
   }
 
@@ -1779,10 +1786,14 @@ export class MainView extends React.Component<IProps, IStates> {
       const turntableEnabled = change.newValue as boolean | undefined;
 
       if (turntableEnabled !== undefined) {
-        this.setState(old => ({ ...old, turntableEnabled }));
-        if (this._controls) {
-          this._controls.autoRotate = turntableEnabled;
-        }
+        this.setState(
+          old => ({ ...old, turntableEnabled }),
+          () => {
+            if (this._controls) {
+              this._updateTurntable();
+            }
+          }
+        );
       }
     }
 
