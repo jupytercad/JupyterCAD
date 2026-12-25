@@ -10,6 +10,15 @@ interface IProps {
   onBlur: (name: string, value: any) => void;
 }
 
+const mixedItemSchemas = (items: any): { number: any; object: any } | null => {
+  if (!items?.anyOf) {
+    return null;
+  }
+  const number = items.anyOf.find((s: any) => s.type === 'number');
+  const object = items.anyOf.find((s: any) => s.type === 'object');
+  return number && object ? { number, object } : null;
+};
+
 const CustomArrayField: React.FC<IProps> = props => {
   const {
     formData = [],
@@ -27,7 +36,91 @@ const CustomArrayField: React.FC<IProps> = props => {
     onChange(updatedValue);
   };
 
+  const handleObjectPropertyChange = (
+    index: number,
+    property: string,
+    rawValue: string,
+    plainIndex?: number
+  ) => {
+    const updatedValue = [...formData];
+    const parsed = rawValue === '' ? undefined : parseFloat(rawValue);
+    if (rawValue !== '' && Number.isNaN(parsed)) {
+      return;
+    }
+    if (plainIndex !== undefined) {
+      if (property === 'index') {
+        updatedValue[index] = parsed === undefined ? null : parsed;
+      } else {
+        const next: any = { index: plainIndex };
+        if (parsed !== undefined) {
+          next[property] = parsed;
+        }
+        updatedValue[index] = next;
+      }
+    } else {
+      const current = { ...(updatedValue[index] ?? {}) };
+      if (parsed === undefined) {
+        delete current[property];
+      } else {
+        current[property] = parsed;
+      }
+      updatedValue[index] = current;
+    }
+    onChange(updatedValue);
+  };
+
+  const renderObjectInputField = (
+    value: any,
+    index: number,
+    itemSchema: any
+  ) => {
+    const properties = itemSchema.properties ?? {};
+    const requiredProps: string[] = itemSchema.required ?? [];
+    const isPlain = typeof value !== 'object' || value === null;
+    const obj = isPlain ? { index: value } : (value ?? {});
+    const plainIndex = isPlain ? (value as number) : undefined;
+    return (
+      <fieldset className="array-item-object">
+        {Object.entries(properties).map(([prop, propSchema]: [string, any]) => (
+          <div key={prop} className="array-item-property">
+            <label>
+              {propSchema.title ?? prop}
+              {requiredProps.includes(prop) ? (
+                <span className="required">*</span>
+              ) : null}
+            </label>
+            <input
+              type="number"
+              step="any"
+              value={obj[prop] ?? ''}
+              placeholder={
+                obj[prop] === undefined && prop !== 'index' ? 'auto' : undefined
+              }
+              required={requiredProps.includes(prop)}
+              onChange={e =>
+                handleObjectPropertyChange(
+                  index,
+                  prop,
+                  e.target.value,
+                  plainIndex
+                )
+              }
+              onBlur={() => onBlur(name, value)}
+            />
+            {propSchema.description ? (
+              <p className="field-description">{propSchema.description}</p>
+            ) : null}
+          </div>
+        ))}
+      </fieldset>
+    );
+  };
+
   const renderInputField = (value: any, index: number) => {
+    const mixed = mixedItemSchemas(schema.items);
+    if (mixed) {
+      return renderObjectInputField(value, index, mixed.object);
+    }
     const { enum: enumOptions, type: itemType } = schema.items || {};
     if (enumOptions) {
       return (
@@ -82,13 +175,28 @@ const CustomArrayField: React.FC<IProps> = props => {
     }
   };
 
+  const mixed = mixedItemSchemas(schema.items);
+
+  const handleAdd = () => {
+    if (mixed) {
+      onChange([...formData, { index: undefined }]);
+    }
+  };
+
+  const handleRemove = (index: number) => {
+    onChange(formData.filter((_, i) => i !== index));
+  };
+
   return (
     <fieldset>
       <legend>{name}</legend>
       <p className="field-description">{schema.description}</p>
       <div className="custom-array-wrapper">
         {formData.map((value: any, index: number) => (
-          <div key={index} className="array-item">
+          <div
+            key={index}
+            className={mixed ? 'array-item array-item-mixed' : 'array-item'}
+          >
             {renderInputField(value, index)}
 
             {errorSchema?.[index]?.__errors?.length > 0 && (
@@ -102,9 +210,31 @@ const CustomArrayField: React.FC<IProps> = props => {
                 )}
               </div>
             )}
+            {mixed ? (
+              <button
+                type="button"
+                className="array-item-remove"
+                aria-label="Remove item"
+                title="Remove item"
+                onClick={() => handleRemove(index)}
+              >
+                ×
+              </button>
+            ) : null}
           </div>
         ))}
       </div>
+      {mixed ? (
+        <button
+          type="button"
+          className="jp-Dialog-button jp-mod-styled"
+          onClick={handleAdd}
+        >
+          <div className="jp-Dialog-buttonLabel">
+            Add {(name ?? 'item').toLowerCase()}
+          </div>
+        </button>
+      ) : null}
     </fieldset>
   );
 };

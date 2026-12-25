@@ -8,6 +8,7 @@ import Ajv from 'ajv';
 import { IJCadContent, IJCadModel, IJCadObject } from './_interface/jcad';
 import { SCHEMA_VERSION } from './_interface/version';
 import { JupyterCadDoc } from './doc';
+import { normalizeJCadContent } from './normalize';
 import {
   Camera,
   IAnnotationModel,
@@ -259,7 +260,7 @@ export class JupyterCadModel implements IJupyterCadModel {
   }
 
   fromString(data: string): void {
-    const jsonData: IJCadContent = JSON.parse(data);
+    const jsonData: IJCadContent = normalizeJCadContent(JSON.parse(data));
     const ajv = new Ajv();
     const validate = ajv.compile(jcadSchema);
     const valid = validate(jsonData);

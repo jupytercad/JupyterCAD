@@ -707,6 +707,78 @@ body[data-jp-theme-light='true'] {
 
 .jpcad-property-panel .custom-array-wrapper {
   display: flex;
+  flex-wrap: wrap;
+}
+
+/* Per-edge object entries in mixed number|object arrays (fillet/chamfer Edge) */
+.jpcad-property-panel .rjsf .array-item-object {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+  gap: 4px 8px;
+  border: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.jpcad-property-panel .rjsf .array-item-property {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.jpcad-property-panel .rjsf .array-item-property > label {
+  display: flex;
+  flex: 1 0 auto;
+  align-items: flex-end;
+  font-size: var(--jp-ui-font-size1);
+  color: var(--jp-ui-font-color2);
+  margin-bottom: 2px;
+}
+
+/* Keep nested per-edge entries compact: property descriptions stay in the schema */
+.jpcad-property-panel .rjsf .array-item-property .field-description {
+  display: none;
+}
+
+.jpcad-property-panel .rjsf fieldset > button.jp-Dialog-button {
+  margin-top: 4px;
+}
+
+/* Remove button for entries in mixed number|object arrays (fillet/chamfer Edge) */
+.jpcad-property-panel .rjsf .array-item-mixed {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px;
+}
+
+.jpcad-property-panel .rjsf .array-item-mixed > :first-child {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+
+.jpcad-property-panel .rjsf .array-item-mixed .validationErrors {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+}
+
+.jpcad-property-panel .rjsf .array-item-remove {
+  grid-column: 2;
+  grid-row: 1;
+  border: none;
+  background: transparent;
+  color: var(--jp-ui-font-color2);
+  cursor: pointer;
+  font-size: var(--jp-ui-font-size2);
+  line-height: 1;
+  padding: 2px 4px;
+}
+
+.jpcad-property-panel .rjsf .array-item-remove:hover {
+  color: var(--jp-error-color1);
 }
 
 .jpcad-property-panel

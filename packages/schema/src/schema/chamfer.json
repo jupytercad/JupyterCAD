@@ -11,26 +11,25 @@
       "fcType": "App::PropertyLink"
     },
     "Edge": {
-      "anyOf": [
-        {
-          "type": "number",
-          "minimum": 0,
-          "description": "The edge index"
-        },
-        {
-          "type": "array",
-          "items": {
+      "type": "array",
+      "items": {
+        "anyOf": [
+          {
             "type": "number",
-            "minimum": 0
+            "minimum": 0,
+            "description": "The edge index"
           },
-          "description": "List of edge indices"
-        }
-      ]
+          {
+            "$ref": "#/definitions/IChamferEdge"
+          }
+        ]
+      },
+      "description": "List of edge indices, or edges with per-edge distances"
     },
     "Dist": {
       "type": "number",
       "minimum": 0,
-      "description": "The distance of the symmetric chamfer"
+      "description": "The default chamfer distance, applied to edges given as plain indices (symmetric chamfer)"
     },
     "Color": {
       "type": "string",
@@ -39,6 +38,41 @@
     },
     "Placement": {
       "$ref": "./placement.json"
+    }
+  },
+  "definitions": {
+    "IChamferEdge": {
+      "type": "object",
+      "title": "IChamferEdge",
+      "description": "An edge with its own chamfer distances",
+      "properties": {
+        "index": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Chamfer edge index",
+          "description": "The edge index"
+        },
+        "d1": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Distance (reference face)",
+          "description": "The chamfer distance on the reference face (defaults to the global Dist)"
+        },
+        "d2": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Distance (other face)",
+          "description": "The chamfer distance on the other face adjacent to the edge (defaults to d1, giving a symmetric chamfer)"
+        },
+        "face": {
+          "type": "number",
+          "minimum": 0,
+          "title": "Reference face",
+          "description": "The index of the reference face on which d1 is measured (defaults to the first face adjacent to the edge)"
+        }
+      },
+      "required": ["index"],
+      "additionalProperties": false
     }
   }
 }

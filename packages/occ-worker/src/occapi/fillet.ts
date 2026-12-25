@@ -39,9 +39,15 @@ export function _Fillet(
       oc.ChFi3d_FilletShape
     );
     const edgeList = Array.isArray(Edge) ? Edge : [Edge];
-    for (const edgeIdx of edgeList) {
-      const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIdx + 1));
-      filletBuilder.Add_2(Radius, e);
+    for (const entry of edgeList) {
+      const edgeIndex = typeof entry === 'number' ? entry : entry.index;
+      const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIndex + 1));
+      if (typeof entry === 'number') {
+        filletBuilder.Add_2(Radius, e);
+      } else {
+        const r1 = entry.r1 ?? Radius;
+        filletBuilder.Add_3(r1, entry.r2 ?? r1, e);
+      }
     }
 
     filletBuilder.Build(new oc.Message_ProgressRange_1());

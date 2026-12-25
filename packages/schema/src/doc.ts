@@ -5,6 +5,7 @@ import * as Y from 'yjs';
 
 import { IJCadObject, IJCadOptions } from './_interface/jcad';
 import { SCHEMA_VERSION } from './_interface/version';
+import { normalizeJCadContent } from './normalize';
 import {
   IDict,
   IJcadObjectDocChange,
@@ -90,6 +91,7 @@ export class JupyterCadDoc
     } else {
       value = source;
     }
+    value = normalizeJCadContent(value);
 
     this.transact(() => {
       const objects = (value['objects'] ?? []) as any[];
