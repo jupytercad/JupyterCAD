@@ -11,6 +11,10 @@ test('Should undo and redo when the CAD toolbar has focus', async ({
   await page.waitForFunction(() =>
     Boolean((window.jupyterapp.shell.currentWidget as any)?.model?.sharedModel)
   );
+  await page.evaluate(async () => {
+    const widget = window.jupyterapp.shell.currentWidget as any;
+    await widget.context.ready;
+  });
 
   const objectName = `undo-redo-${Date.now()}`;
   await page.evaluate(name => {
