@@ -148,6 +148,18 @@ export function addShapeCreationCommands(options: {
                 description:
                   'The angular span of the cylinder in degrees (0 = none, 360 = full).'
               },
+              FirstAngle: {
+                type: 'number',
+                default: 0,
+                description:
+                  'Skew angle in the first direction, in degrees (tilts the top of the cylinder along X; defaults to 0)'
+              },
+              SecondAngle: {
+                type: 'number',
+                default: 0,
+                description:
+                  'Skew angle in the second direction, in degrees (tilts the top of the cylinder along Y; defaults to 0)'
+              },
               Color: {
                 type: 'string',
                 description: 'The color of the cylinder',

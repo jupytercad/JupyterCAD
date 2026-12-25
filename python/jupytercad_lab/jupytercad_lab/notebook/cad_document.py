@@ -424,6 +424,8 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        first_angle: float = 0,
+        second_angle: float = 0,
     ) -> CadDocument:
         """
         Add a cylinder to the document.
@@ -432,6 +434,8 @@ class CadDocument(CommWidget):
         :param radius: The radius of the cylinder.
         :param height: The height of the cylinder.
         :param angle: The revolution angle of the cylinder (0: no cylinder, 180: half cylinder, 360: full cylinder).
+        :param first_angle: The skew angle in the first direction, in degrees.
+        :param second_angle: The skew angle in the second direction, in degrees.
         :param color: The color of the cylinder in hex format (e.g., "#FF5733") or RGB float list.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
@@ -445,6 +449,8 @@ class CadDocument(CommWidget):
                 "Radius": radius,
                 "Height": height,
                 "Angle": angle,
+                "FirstAngle": first_angle,
+                "SecondAngle": second_angle,
                 "Color": color,
                 "Placement": {
                     "Position": position,
