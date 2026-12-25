@@ -22,7 +22,7 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
   await expect(button).toBeVisible();
   await expect(button.locator('svg')).toHaveAttribute(
     'data-icon',
-    'ui-components:run'
+    'jupytercad:turntable-icon'
   );
   await expect(speed).toHaveCount(0);
   await button.click();
@@ -33,7 +33,7 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
   await expect(toggledButton).toHaveCount(1);
   await expect(button.locator('svg')).toHaveAttribute(
     'data-icon',
-    'ui-components:pause'
+    'jupytercad:turntable-icon'
   );
   await expect(speed).toBeVisible();
   await expect(speed).toHaveValue('2');
@@ -60,7 +60,7 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
   await expect(toggledButton).toHaveCount(0);
   await expect(button.locator('svg')).toHaveAttribute(
     'data-icon',
-    'ui-components:run'
+    'jupytercad:turntable-icon'
   );
   await expect(speed).toHaveCount(0);
 

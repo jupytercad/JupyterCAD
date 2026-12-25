@@ -13,13 +13,7 @@ import { showErrorMessage, WidgetTracker } from '@jupyterlab/apputils';
 import { ICompletionProviderManager } from '@jupyterlab/completer';
 import { PathExt } from '@jupyterlab/coreutils';
 import { ITranslator } from '@jupyterlab/translation';
-import {
-  filterIcon,
-  pauseIcon,
-  redoIcon,
-  runIcon,
-  undoIcon
-} from '@jupyterlab/ui-components';
+import { filterIcon, redoIcon, undoIcon } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
 import { JSONObject } from '@lumino/coreutils';
 import { Menu } from '@lumino/widgets';
@@ -46,6 +40,7 @@ import {
   requestAPI,
   sphereIcon,
   torusIcon,
+  turntableIcon,
   transformIcon,
   unionIcon,
   videoSolidIcon,
@@ -628,7 +623,7 @@ export function addCommands(
       current.turntable = !current.turntable;
       commands.notifyCommandChanged(CommandIDs.turntable);
     },
-    icon: () => (tracker.currentWidget?.content.turntable ? pauseIcon : runIcon)
+    icon: turntableIcon
   });
 
   tracker.currentChanged.connect(() => {
