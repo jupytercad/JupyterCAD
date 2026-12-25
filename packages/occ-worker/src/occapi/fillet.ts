@@ -43,11 +43,8 @@ export function _Fillet(
       const edgeIndex = typeof entry === 'number' ? entry : entry.index;
       const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIndex + 1));
       if (typeof entry === 'number') {
-        // Plain index: constant radius from the global Radius parameter
         filletBuilder.Add_2(Radius, e);
       } else {
-        // Per-edge radii override the global Radius; r2 defaults to r1
-        // (constant-radius fillet on that edge) and r1 defaults to Radius
         const r1 = entry.r1 ?? Radius;
         filletBuilder.Add_3(r1, entry.r2 ?? r1, e);
       }

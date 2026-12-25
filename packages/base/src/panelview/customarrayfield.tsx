@@ -10,13 +10,6 @@ interface IProps {
   onBlur: (name: string, value: any) => void;
 }
 
-/**
- * If the array items schema is an anyOf mixing number and object options
- * (e.g. the Edge parameter of fillets/chamfers, where entries may be plain
- * edge indices or {index, r1, r2} / {index, d1, d2, face} objects), return
- * both option schemas. Returns null for any other items schema so that all
- * other arrays keep their existing rendering exactly.
- */
 const mixedItemSchemas = (items: any): { number: any; object: any } | null => {
   if (!items?.anyOf) {
     return null;
@@ -55,8 +48,6 @@ const CustomArrayField: React.FC<IProps> = props => {
       return;
     }
     if (plainIndex !== undefined) {
-      // Plain index entry: editing the index keeps it a plain number;
-      // typing any other property converts it to a per-edge object.
       if (property === 'index') {
         updatedValue[index] = parsed === undefined ? null : parsed;
       } else {
@@ -78,22 +69,6 @@ const CustomArrayField: React.FC<IProps> = props => {
     onChange(updatedValue);
   };
 
-  const renderNumberInput = (value: any, index: number) => (
-    <input
-      type="number"
-      value={value}
-      step="any"
-      required={required}
-      onChange={e =>
-        handleInputChange(
-          index,
-          e.target.value === '' ? null : parseFloat(e.target.value)
-        )
-      }
-      onBlur={() => onBlur(name, value)}
-    />
-  );
-
   const renderObjectInputField = (
     value: any,
     index: number,
@@ -101,9 +76,6 @@ const CustomArrayField: React.FC<IProps> = props => {
   ) => {
     const properties = itemSchema.properties ?? {};
     const requiredProps: string[] = itemSchema.required ?? [];
-    // Plain index entries are normalized to {index: value} for display so
-    // every row has the same shape; empty distance inputs mean "inherit
-    // the global Dist/Radius".
     const isPlain = typeof value !== 'object' || value === null;
     const obj = isPlain ? { index: value } : (value ?? {});
     const plainIndex = isPlain ? (value as number) : undefined;
@@ -147,11 +119,6 @@ const CustomArrayField: React.FC<IProps> = props => {
   const renderInputField = (value: any, index: number) => {
     const mixed = mixedItemSchemas(schema.items);
     if (mixed) {
-      // Mixed number|object items (e.g. Edge of fillets/chamfers): every
-      // entry renders with the same row shape (index + optional distance
-      // inputs). Plain indices show empty distance inputs ("auto" placeholder)
-      // meaning "inherit the global Dist/Radius"; typing a distance into a
-      // plain entry's row converts it to a per-edge object.
       return renderObjectInputField(value, index, mixed.object);
     }
     const { enum: enumOptions, type: itemType } = schema.items || {};
@@ -171,7 +138,21 @@ const CustomArrayField: React.FC<IProps> = props => {
         </select>
       );
     } else if (itemType === 'number') {
-      return renderNumberInput(value, index);
+      return (
+        <input
+          type="number"
+          value={value}
+          step="any"
+          required={required}
+          onChange={e =>
+            handleInputChange(
+              index,
+              e.target.value === '' ? null : parseFloat(e.target.value)
+            )
+          }
+          onBlur={() => onBlur(name, value)}
+        />
+      );
     } else if (itemType === 'boolean') {
       return (
         <input
@@ -197,20 +178,9 @@ const CustomArrayField: React.FC<IProps> = props => {
   const mixed = mixedItemSchemas(schema.items);
 
   const handleAdd = () => {
-    if (!mixed) {
-      return;
+    if (mixed) {
+      onChange([...formData, { index: undefined }]);
     }
-    // Start with required properties empty so adding a row never selects an
-    // edge implicitly. Optional properties are omitted.
-    const newItem: any = {};
-    const properties = mixed.object.properties ?? {};
-    for (const prop of mixed.object.required ?? []) {
-      newItem[prop] = undefined;
-    }
-    if (!('index' in newItem) && properties.index) {
-      newItem.index = undefined;
-    }
-    onChange([...formData, newItem]);
   };
 
   const handleRemove = (index: number) => {

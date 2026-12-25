@@ -26,7 +26,6 @@ export function _Chamfer(
     if (!base || !base.occShape) {
       return;
     }
-    // Captured in a const so the narrowing persists inside closures below
     const occShape = base.occShape;
 
     const mapOfShape = new oc.TopTools_IndexedMapOfShape_1();
@@ -39,8 +38,6 @@ export function _Chamfer(
     const chamferBuilder = new oc.BRepFilletAPI_MakeChamfer(occShape);
     const edgeList = Array.isArray(Edge) ? Edge : [Edge];
 
-    // Lazily built map of edge -> adjacent faces, used to resolve the
-    // reference face of asymmetric (per-edge distance) chamfers
     let ancestorMap: any = null;
     let faceMap: any = null;
     const referenceFace = (e: any, faceIndex?: number) => {
@@ -72,11 +69,8 @@ export function _Chamfer(
       const edgeIndex = typeof entry === 'number' ? entry : entry.index;
       const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIndex + 1));
       if (typeof entry === 'number') {
-        // Plain index: symmetric chamfer from the global Dist parameter
         chamferBuilder.Add_2(Dist, e);
       } else {
-        // Per-edge distances override the global Dist; d2 defaults to d1
-        // (symmetric chamfer) and d1 defaults to Dist
         const d1 = entry.d1 ?? Dist;
         const face = referenceFace(e, entry.face);
         chamferBuilder.Add_3(d1, entry.d2 ?? d1, e, face);
