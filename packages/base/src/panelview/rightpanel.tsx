@@ -19,6 +19,7 @@ export class RightPanelWidget extends SidePanel {
     super();
     this.addClass('jpcad-sidepanel-widget');
     this.addClass('data-jcad-keybinding');
+    this.addClass('data-jcad-undo-redo');
     this.node.tabIndex = 0;
     const {
       model,

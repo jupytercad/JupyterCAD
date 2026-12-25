@@ -2095,7 +2095,7 @@ export class MainView extends React.Component<IProps, IStates> {
       this.state.transform || this.state.clipEnabled;
     return (
       <div
-        className="jcad-Mainview data-jcad-keybinding"
+        className="jcad-Mainview data-jcad-keybinding data-jcad-undo-redo"
         tabIndex={-2}
         style={{
           border: this.state.remoteUser
