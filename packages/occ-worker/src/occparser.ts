@@ -8,6 +8,11 @@ interface IShapeList {
   jcObject: IJCadObject;
 }
 
+const MESH_CACHE = new WeakMap<
+  OCC.TopoDS_Shape,
+  Pick<IParsedShape, 'faceList' | 'edgeList'>
+>();
+
 export class OccParser {
   private _shapeList: IShapeList[];
   private _occ: OCC.OpenCascadeInstance = (self as any).occ;
@@ -29,28 +34,32 @@ export class OccParser {
           return;
         }
       }
-      new this._occ.BRepMesh_IncrementalMesh_2(
-        occShape,
-        maxDeviation,
-        false,
-        maxDeviation * 5,
-        true
-      );
-      const faceList = this._build_face_mesh(occShape);
-      let edgeList: IEdge[] = [];
-      if (this._shouldComputeEdge(jcObject)) {
-        edgeList = this._build_edge_mesh(occShape);
-      }
-      let wireList: IEdge[] = [];
-      if (this._shouldComputeWire(jcObject)) {
-        //Only compute the wire mesh for 2d geometries
-        wireList = this._build_wire_mesh(occShape, maxDeviation);
+      let mesh = MESH_CACHE.get(occShape);
+      if (!mesh) {
+        new this._occ.BRepMesh_IncrementalMesh_2(
+          occShape,
+          maxDeviation,
+          false,
+          maxDeviation * 5,
+          true
+        );
+        const faceList = this._build_face_mesh(occShape);
+        let edgeList: IEdge[] = [];
+        if (this._shouldComputeEdge(jcObject)) {
+          edgeList = this._build_edge_mesh(occShape);
+        }
+        let wireList: IEdge[] = [];
+        if (this._shouldComputeWire(jcObject)) {
+          //Only compute the wire mesh for 2d geometries
+          wireList = this._build_wire_mesh(occShape, maxDeviation);
+        }
+        mesh = { faceList, edgeList: [...edgeList, ...wireList] };
+        MESH_CACHE.set(occShape, mesh);
       }
 
       threejsData[jcObject.name] = {
         jcObject,
-        faceList,
-        edgeList: [...edgeList, ...wireList],
+        ...mesh,
         meta: metadata
       };
     });
