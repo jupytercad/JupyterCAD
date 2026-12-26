@@ -73,6 +73,17 @@ export class JupyterCadOutputWidget
     });
     this.resizeObserver.observe(this.node);
 
+    // MainAreaWidget scrolls to its content when taking focus, which moves the toolbar away from the pointer
+    this.node.addEventListener(
+      'mousedown',
+      () => {
+        if (!this.node.contains(document.activeElement)) {
+          this.content.node.focus({ preventScroll: true });
+        }
+      },
+      true
+    );
+
     this.model.disposed.connect(() => this.dispose());
   }
 
