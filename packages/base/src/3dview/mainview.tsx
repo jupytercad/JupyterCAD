@@ -829,7 +829,7 @@ export class MainView extends React.Component<IProps, IStates> {
           !intersect.object.parent?.visible ||
           intersect.object.name === SELECTION_BOUNDING_BOX ||
           (this._transformControls.enabled &&
-            intersect.object.name.startsWith('edge'))
+            intersect.object.userData.type === 'edge')
         ) {
           continue;
         }
@@ -1335,7 +1335,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
       this._selectedMeshes.push(selectedMesh);
 
-      if (selectedMesh.name.startsWith('edge')) {
+      if (selectedMesh.userData.type === 'edge') {
         // Highlight edges using the old method
         if (!selectedMesh.userData.originalColor) {
           selectedMesh.userData.originalColor =
@@ -1788,9 +1788,7 @@ export class MainView extends React.Component<IProps, IStates> {
         const positionArray =
           groupMetadata.jcObject.parameters?.Placement.Position;
         const explodedState = computeExplodedState({
-          mesh: group.getObjectByName(
-            group.name.replace('-group', '')
-          ) as BasicMesh,
+          mesh: group.getObjectByName(groupMetadata.jcObject.name) as BasicMesh,
           boundingGroup: this._boundingGroup,
           factor: this._explodedView.factor
         });
