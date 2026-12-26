@@ -4,6 +4,7 @@ import { FormComponent } from '@jupyterlab/ui-components';
 import validatorAjv8 from '@rjsf/validator-ajv8';
 import { IDict } from '../types';
 import CustomArrayField from './customarrayfield';
+import { NumberInput } from './numberinput';
 
 interface IStates {
   internalData?: IDict;
@@ -108,6 +109,8 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
       } else if (v['type'] === 'object') {
         uiSchema[k] = {};
         this.removeArrayButton(v, uiSchema[k]);
+      } else if (v['type'] === 'number') {
+        uiSchema[k] = { 'ui:widget': NumberInput };
       }
       uiSchema['Color'] = {
         'ui:widget': 'color'
