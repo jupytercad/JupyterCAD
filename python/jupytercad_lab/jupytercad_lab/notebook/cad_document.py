@@ -173,9 +173,27 @@ class CadDocument(CommWidget):
         """
         if new_name == old_name:
             return self
-        new_obj = self.get_object(old_name)
-        new_obj.name = new_name
-        self.add_object(new_obj).remove(old_name)
+        obj = self._get_yobject_by_name(old_name)
+        if obj is None:
+            raise ValueError(f"Unknown object {old_name}")
+        if self.check_exist(new_name):
+            raise ValueError(f"Object {new_name} already exists")
+
+        def renamed(value):
+            if isinstance(value, list):
+                return [renamed(item) for item in value]
+            return new_name if value == old_name else value
+
+        with self.ydoc.transaction():
+            obj["name"] = new_name
+            for item in self._objects_array:
+                parameters = item["parameters"]
+                for key in ("Base", "Tool", "Shapes"):
+                    if key in parameters:
+                        parameters[key] = renamed(parameters[key])
+                        item["parameters"] = parameters
+                if "dependencies" in item:
+                    item["dependencies"] = renamed(item["dependencies"])
         return self
 
     def add_object(self, new_object: PythonJcadObject) -> CadDocument:
