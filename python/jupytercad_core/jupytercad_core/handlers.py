@@ -19,7 +19,10 @@ class JCadExportHandler(APIHandler):
         root_dir = Path(self.contents_manager.root_dir).resolve()
         file_name = Path(to_os_path(ApiPath(file_name), str(root_dir)))
 
-        with open(file_name, "r") as fobj:
+        file_type = file_name.suffix[1:].lower()
+        # STL files can be binary, latin-1 keeps every byte as one character
+        encoding = "latin-1" if file_type == "stl" else "utf-8"
+        with open(file_name, "r", encoding=encoding, newline="") as fobj:
             file_content = fobj.read()
 
         jcad = dict(
@@ -31,7 +34,7 @@ class JCadExportHandler(APIHandler):
                     shape="Part::Any",
                     parameters=dict(
                         Content=file_content,
-                        Type=file_name.suffix[1:].lower(),
+                        Type=file_type,
                         Color="#808080",
                         Placement=dict(Position=[0, 0, 0], Axis=[0, 0, 1], Angle=0),
                     ),

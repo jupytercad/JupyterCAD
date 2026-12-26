@@ -43,7 +43,7 @@ export class JupyterCadStlDoc extends JupyterCadDoc {
         visible: true,
         shape: 'Part::Any',
         parameters: {
-          Content: this._source.toJSON(),
+          Content: atob(source),
           Type: 'STL',
           Color: '#808080',
           Placement: {
