@@ -890,14 +890,14 @@ class CadDocument(CommWidget):
         self.set_visible(shape, False)
         return self.add_object(OBJECT_FACTORY.create_object(data, self))
 
-    def _get_operand(self, shape: str | int | None, default_idx: int = -1):
+    def _get_operand(self, shape: str | int | None):
         if isinstance(shape, str):
             if shape not in self.objects:
                 raise ValueError(f"Unknown object {shape}")
         elif isinstance(shape, int):
             shape = self.objects[shape]
         else:
-            shape = self.objects[default_idx]
+            shape = self.objects[-1]
 
         return shape
 
@@ -907,8 +907,13 @@ class CadDocument(CommWidget):
                 "Cannot apply boolean operator if there are less than two objects in the document."
             )
 
-        shape1 = self._get_operand(shape1, -2)
-        shape2 = self._get_operand(shape2, -1)
+        operands = [
+            None if shape is None else self._get_operand(shape)
+            for shape in (shape1, shape2)
+        ]
+        unused = [name for name in self.objects if name not in operands]
+        shape2 = operands[1] or unused.pop()
+        shape1 = operands[0] or unused.pop()
 
         return shape1, shape2
 
