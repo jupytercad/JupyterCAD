@@ -35,6 +35,7 @@ export class JupyterCadDocumentWidget
     options: DocumentWidget.IOptions<JupyterCadPanel, IJupyterCadModel>
   ) {
     super(options);
+    this.addClass('data-jcad-undo-redo');
   }
 
   get model(): IJupyterCadModel {
@@ -65,6 +66,7 @@ export class JupyterCadOutputWidget
   constructor(options: JupyterCadOutputWidget.IOptions) {
     super(options);
     this.addClass(CELL_OUTPUT_WIDGET_CLASS);
+    this.addClass('data-jcad-undo-redo');
     this.model = options.model;
 
     this.resizeObserver = new ResizeObserver(() => {

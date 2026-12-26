@@ -2,12 +2,12 @@
   {
     "command": "jupytercad:undo",
     "keys": ["Accel Z"],
-    "selector": ".data-jcad-keybinding"
+    "selector": ".data-jcad-undo-redo"
   },
   {
     "command": "jupytercad:redo",
     "keys": ["Accel Shift Z"],
-    "selector": ".data-jcad-keybinding"
+    "selector": ".data-jcad-undo-redo"
   },
   {
     "command": "jupytercad:removeObject",
