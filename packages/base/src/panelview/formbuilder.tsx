@@ -20,6 +20,7 @@ interface IProps {
     parentType: 'panel' | 'dialog'
   ) => void;
   schema?: IDict;
+  customValidate?: (formData: IDict, errors: IDict) => IDict;
   cancel?: () => void;
 }
 
@@ -163,6 +164,7 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
               formData={this.state.internalData}
               onSubmit={this.onFormSubmit}
               liveValidate
+              customValidate={this.props.customValidate}
               onFocus={(id, value) => {
                 this.props.syncSelectedField
                   ? this.props.syncSelectedField(
