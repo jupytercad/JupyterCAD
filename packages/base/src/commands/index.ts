@@ -154,13 +154,14 @@ const OPERATORS = {
       const sel0 = getSelectedMeshName(selected, 0);
       const sel1 = getSelectedMeshName(selected, 1);
       const baseName = sel0 || objects[0].name || '';
+      // Keep the legacy two-shape defaults unless three or more are selected.
+      const fallbackShapes = [baseName, sel1 || objects[1].name || ''];
+      const shapes =
+        selectedShapes.length > 2 ? selectedShapes : fallbackShapes;
       const baseModel = model.sharedModel.getObjectByName(baseName);
       return {
         Name: newName('Intersection', model),
-        Shapes:
-          selectedShapes.length > 2
-            ? selectedShapes
-            : [baseName, sel1 || objects[1].name || ''],
+        Shapes: shapes,
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
