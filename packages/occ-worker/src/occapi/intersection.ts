@@ -11,32 +11,44 @@ export function _Intersection(
 ): OCC.TopoDS_Shape | undefined {
   const oc = getOcc();
   const { Shapes, Placement } = arg;
+  if (Shapes.length < 2) {
+    return;
+  }
+
   const occShapes: OCC.TopoDS_Shape[] = [];
-  Shapes.forEach(Base => {
-    const baseObject = content.objects.filter(obj => obj.name === Base);
+  const shapesFactory = getShapesFactory();
+  for (const name of Shapes) {
+    const baseObject = content.objects.filter(obj => obj.name === name);
     if (baseObject.length === 0) {
       return;
     }
-    const shapesFactory = getShapesFactory();
     const baseShape = baseObject[0].shape;
-    if (baseShape && shapesFactory[baseShape]) {
-      const base = shapesFactory[baseShape]?.(
-        baseObject[0].parameters as IOperatorArg,
-        content
-      );
-      if (base && base.occShape) {
-        occShapes.push(base.occShape);
-        baseObject[0].visible = false;
-      }
+    if (!baseShape || !shapesFactory[baseShape]) {
+      return;
     }
-  });
-  const operator = new oc.BRepAlgoAPI_Common_3(
-    occShapes[0],
-    occShapes[1],
-    new oc.Message_ProgressRange_1()
-  );
-  if (operator.IsDone()) {
-    return setShapePlacement(operator.Shape(), Placement);
+    const base = shapesFactory[baseShape]?.(
+      baseObject[0].parameters as IOperatorArg,
+      content
+    );
+    if (!base || !base.occShape) {
+      return;
+    }
+    occShapes.push(base.occShape);
+    baseObject[0].visible = false;
   }
-  return;
+
+  let commonShape = occShapes[0];
+  for (let i = 1; i < occShapes.length; i++) {
+    const operator = new oc.BRepAlgoAPI_Common_3(
+      commonShape,
+      occShapes[i],
+      new oc.Message_ProgressRange_1()
+    );
+    if (!operator.IsDone()) {
+      return;
+    }
+    commonShape = operator.Shape();
+  }
+
+  return setShapePlacement(commonShape, Placement);
 }
