@@ -1,0 +1,16 @@
+{
+  "extends": "../tsconfigbase.json",
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "composite": false,
+    "declaration": false,
+    "incremental": false,
+    "module": "commonjs",
+    "moduleResolution": "node",
+    "noEmitOnError": false,
+    "noUnusedLocals": false,
+    "target": "es2019"
+  },
+  "include": ["./**/*.ts", "./**/*.tsx"]
+}

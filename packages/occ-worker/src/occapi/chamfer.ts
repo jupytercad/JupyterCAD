@@ -26,19 +26,55 @@ export function _Chamfer(
     if (!base || !base.occShape) {
       return;
     }
+    const occShape = base.occShape;
 
     const mapOfShape = new oc.TopTools_IndexedMapOfShape_1();
     oc.TopExp.MapShapes_1(
-      base.occShape,
+      occShape,
       oc.TopAbs_ShapeEnum.TopAbs_EDGE as any,
       mapOfShape
     );
 
-    const chamferBuilder = new oc.BRepFilletAPI_MakeChamfer(base.occShape);
+    const chamferBuilder = new oc.BRepFilletAPI_MakeChamfer(occShape);
     const edgeList = Array.isArray(Edge) ? Edge : [Edge];
-    for (const edgeIdx of edgeList) {
-      const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIdx + 1));
-      chamferBuilder.Add_2(Dist, e);
+
+    let ancestorMap: any = null;
+    let faceMap: any = null;
+    const referenceFace = (e: any, faceIndex?: number) => {
+      if (faceIndex !== undefined) {
+        if (!faceMap) {
+          faceMap = new oc.TopTools_IndexedMapOfShape_1();
+          oc.TopExp.MapShapes_1(
+            occShape,
+            oc.TopAbs_ShapeEnum.TopAbs_FACE as any,
+            faceMap
+          );
+        }
+        return oc.TopoDS.Face_1(faceMap.FindKey(faceIndex + 1));
+      }
+      if (!ancestorMap) {
+        ancestorMap = new oc.TopTools_IndexedDataMapOfShapeListOfShape_1();
+        oc.TopExp.MapShapesAndAncestors(
+          occShape,
+          oc.TopAbs_ShapeEnum.TopAbs_EDGE as any,
+          oc.TopAbs_ShapeEnum.TopAbs_FACE as any,
+          ancestorMap
+        );
+      }
+      const ancestors = ancestorMap.FindFromIndex(ancestorMap.FindIndex(e));
+      return oc.TopoDS.Face_1(ancestors.First_1());
+    };
+
+    for (const entry of edgeList) {
+      const edgeIndex = typeof entry === 'number' ? entry : entry.index;
+      const e = oc.TopoDS.Edge_1(mapOfShape.FindKey(edgeIndex + 1));
+      if (typeof entry === 'number') {
+        chamferBuilder.Add_2(Dist, e);
+      } else {
+        const d1 = entry.d1 ?? Dist;
+        const face = referenceFace(e, entry.face);
+        chamferBuilder.Add_3(d1, entry.d2 ?? d1, e, face);
+      }
     }
 
     chamferBuilder.Build(new oc.Message_ProgressRange_1());

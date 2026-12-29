@@ -8,6 +8,7 @@ from packaging.version import Version
 from pycrdt import Array, Map, Text
 
 from .schema import SCHEMA_VERSION
+from .schema.normalize import normalize_jcad_content
 
 
 class YJCad(YBaseDoc):
@@ -62,6 +63,8 @@ class YJCad(YBaseDoc):
         )
         if file_version > Version(SCHEMA_VERSION):
             raise ValueError(f"Cannot load file version {file_version}")
+
+        valueDict = normalize_jcad_content(valueDict)
 
         newObj = []
         for obj in valueDict.get("objects", []):

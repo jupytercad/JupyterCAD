@@ -869,19 +869,34 @@ export function addShapeOperationCommands(options: {
             properties: {
               Base: { type: 'string', description: 'The name of input object' },
               Edge: {
-                anyOf: [
-                  { type: 'number', minimum: 0, description: 'The edge index' },
-                  {
-                    type: 'array',
-                    items: { type: 'number', minimum: 0 },
-                    description: 'List of edge indices'
-                  }
-                ]
+                type: 'array',
+                items: {
+                  anyOf: [
+                    {
+                      type: 'number',
+                      minimum: 0,
+                      description: 'The edge index'
+                    },
+                    {
+                      type: 'object',
+                      properties: {
+                        index: { type: 'number', minimum: 0 },
+                        d1: { type: 'number', minimum: 0 },
+                        d2: { type: 'number', minimum: 0 },
+                        face: { type: 'number', minimum: 0 }
+                      },
+                      required: ['index']
+                    }
+                  ]
+                },
+                description:
+                  'List of edge indices, or edges with per-edge distances'
               },
               Dist: {
                 type: 'number',
                 minimum: 0,
-                description: 'The distance of the symmetric chamfer'
+                description:
+                  'The default chamfer distance, applied to edges given as plain indices (symmetric chamfer)'
               },
               Color: {
                 type: 'string',
@@ -947,19 +962,33 @@ export function addShapeOperationCommands(options: {
                 fcType: 'App::PropertyLink'
               },
               Edge: {
-                anyOf: [
-                  { type: 'number', minimum: 0, description: 'The edge index' },
-                  {
-                    type: 'array',
-                    items: { type: 'number', minimum: 0 },
-                    description: 'List of edge indices'
-                  }
-                ]
+                type: 'array',
+                items: {
+                  anyOf: [
+                    {
+                      type: 'number',
+                      minimum: 0,
+                      description: 'The edge index'
+                    },
+                    {
+                      type: 'object',
+                      properties: {
+                        index: { type: 'number', minimum: 0 },
+                        r1: { type: 'number', minimum: 0 },
+                        r2: { type: 'number', minimum: 0 }
+                      },
+                      required: ['index']
+                    }
+                  ]
+                },
+                description:
+                  'List of edge indices, or edges with per-edge radii'
               },
               Radius: {
                 type: 'number',
                 exclusiveMinimum: 0,
-                description: 'The radius for the fillet'
+                description:
+                  'The default fillet radius, applied to edges given as plain indices'
               },
               Color: {
                 type: 'string',

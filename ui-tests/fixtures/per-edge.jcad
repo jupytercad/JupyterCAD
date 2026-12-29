@@ -1,0 +1,44 @@
+{
+  "schemaVersion": "3.1.0",
+  "objects": [
+    {
+      "name": "Box",
+      "shape": "Part::Box",
+      "visible": true,
+      "parameters": {
+        "Length": 10,
+        "Width": 10,
+        "Height": 10,
+        "Color": "#808080",
+        "Placement": {
+          "Position": [0, 0, 0],
+          "Axis": [0, 0, 1],
+          "Angle": 0
+        }
+      }
+    },
+    {
+      "name": "Fillet1",
+      "shape": "Part::Fillet",
+      "visible": true,
+      "parameters": {
+        "Base": "Box",
+        "Edge": [
+          0,
+          { "index": 1, "r1": 5.0, "r2": 2.0 },
+          { "index": 2, "r1": 3.0 }
+        ],
+        "Radius": 1.0,
+        "Color": "#cc0000",
+        "Placement": {
+          "Position": [0, 0, 0],
+          "Axis": [0, 0, 1],
+          "Angle": 0
+        }
+      }
+    }
+  ],
+  "options": {},
+  "metadata": {},
+  "outputs": {}
+}
