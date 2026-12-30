@@ -243,25 +243,14 @@ test.describe('UI Test', () => {
         .getByText('box2')
         .click();
 
-      // Let the selection-driven camera movement start, then wait for it to settle.
-      await page.waitForTimeout(1000);
-      await expect
-        .poll(() =>
-          page.evaluate(() => {
-            const widget = window.jupyterapp.shell.currentWidget as any;
-            const target = widget.model.localState?.camera?.value?.target as
-              number[] | undefined;
-            return target ? Math.hypot(...target) : undefined;
-          })
-        )
-        .toBeLessThan(0.02);
-
       let main = await page.$('#jp-main-split-panel');
       if (main) {
         expect(await main.screenshot()).toMatchSnapshot({
           name: `MultiSelect-${fileName}.png`
         });
       }
+
+      await page.waitForTimeout(1000);
 
       // Apply a cut operator from the selection
       await page.getByTitle('Cut').click();

@@ -1,4 +1,5 @@
 import { expect, test } from '@jupyterlab/galata';
+// The zz prefix keeps these tests after the older timing-sensitive screenshot suites.
 
 test.use({ autoGoto: false });
 
