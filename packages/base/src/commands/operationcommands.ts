@@ -270,15 +270,15 @@ export function addShapeCreationCommands(options: {
             properties: {
               Radius1: {
                 type: 'number',
-                exclusiveMinimum: 0,
+                minimum: 0,
                 description:
-                  'The radius of the bottom face of the cone (base circle).'
+                  'The radius of the bottom face of the cone (base circle). Set to 0 for a pointed bottom.'
               },
               Radius2: {
                 type: 'number',
-                exclusiveMinimum: 0,
+                minimum: 0,
                 description:
-                  'The radius of the top face of the cone (tip circle). Set to 0 for a true cone.'
+                  'The radius of the top face of the cone (tip circle). Set to 0 for a pointed top. At least one radius must be greater than 0.'
               },
               Height: {
                 type: 'number',

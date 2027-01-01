@@ -408,8 +408,9 @@ class CadDocument(CommWidget):
         Add a cone to the document.
 
         :param name: The name that will be used for the object in the document.
-        :param radius1: The bottom radius of the cone.
-        :param radius2: The top radius of the cone.
+        :param radius1: The bottom radius of the cone. Set to 0 for a pointed bottom.
+        :param radius2: The top radius of the cone. Set to 0 for a pointed top.
+            At least one radius must be greater than 0.
         :param height: The height of the cone.
         :param angle: The revolution angle of the cone (0: no cone, 180: half cone, 360: full cone).
         :param color: The color of the cone in hex format (e.g., "#FF5733") or RGB float list.
