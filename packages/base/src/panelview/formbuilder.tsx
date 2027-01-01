@@ -62,7 +62,15 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
 
   componentDidUpdate(prevProps: IProps): void {
     if (prevProps.sourceData !== this.props.sourceData) {
-      this.setState(old => ({ ...old, internalData: this.props.sourceData }));
+      const internalData = { ...this.props.sourceData };
+      for (const key in this._formData) {
+        const value = JSON.stringify(this._formData[key]);
+        if (value !== JSON.stringify(prevProps.sourceData?.[key])) {
+          internalData[key] = this._formData[key];
+        }
+      }
+      this._formData = internalData;
+      this.setState(old => ({ ...old, internalData }));
     }
 
     if (prevProps.schema !== this.props.schema) {
@@ -127,6 +135,7 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
   }
 
   onFormSubmit = (e: ISubmitEvent<any>): void => {
+    this._formData = undefined;
     const internalData = { ...this.state.internalData };
     Object.entries(e.formData).forEach(([k, v]) => (internalData[k] = v));
     this.setState(
@@ -162,6 +171,9 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
               uiSchema={this.generateUiSchema(this.props.schema)}
               formData={this.state.internalData}
               onSubmit={this.onFormSubmit}
+              onChange={(e: ISubmitEvent<any>) => {
+                this._formData = e.formData;
+              }}
               liveValidate
               onFocus={(id, value) => {
                 this.props.syncSelectedField
@@ -217,4 +229,6 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
       return <div>{this.buildForm()}</div>;
     }
   }
+
+  private _formData?: IDict;
 }
