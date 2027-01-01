@@ -17,15 +17,21 @@
     },
     "Angle1": {
       "type": "number",
-      "description": "First angle to create a torus ring segment"
+      "minimum": -180,
+      "maximum": 180,
+      "description": "Start angle of the torus ring segment in degrees (-180 to 180)"
     },
     "Angle2": {
       "type": "number",
-      "description": "Second angle to create a torus ring segment"
+      "minimum": -180,
+      "maximum": 180,
+      "description": "End angle of the torus ring segment in degrees (-180 to 180)"
     },
     "Angle3": {
       "type": "number",
-      "description": "Angle to create a torus pipe segment"
+      "minimum": 0,
+      "maximum": 360,
+      "description": "Angular span of the tube cross-section in degrees (0 to 360)"
     },
     "Color": {
       "type": "string",

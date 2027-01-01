@@ -204,18 +204,24 @@ export function addShapeCreationCommands(options: {
               },
               Angle1: {
                 type: 'number',
+                minimum: -90,
+                maximum: 90,
                 description:
-                  'The lower polar angle limit in degrees (start of the vertical sweep, -90 = bottom pole).',
+                  'The lower polar angle limit in degrees (-90 = bottom pole).',
                 default: -90
               },
               Angle2: {
                 type: 'number',
+                minimum: -90,
+                maximum: 90,
                 description:
-                  'The upper polar angle limit in degrees (end of the vertical sweep, 90 = top pole).',
+                  'The upper polar angle limit in degrees (90 = top pole).',
                 default: 90
               },
               Angle3: {
                 type: 'number',
+                minimum: 0,
+                maximum: 360,
                 description:
                   'The azimuthal angle in degrees defining the sweep around the Z axis (360 = full sphere, < 360 = spherical wedge).',
                 default: 360
@@ -363,18 +369,24 @@ export function addShapeCreationCommands(options: {
               },
               Angle1: {
                 type: 'number',
+                minimum: -180,
+                maximum: 180,
                 default: -180,
                 description:
                   'The start angle of the torus ring segment in degrees (defines the beginning of the sweep around the main axis).'
               },
               Angle2: {
                 type: 'number',
+                minimum: -180,
+                maximum: 180,
                 default: 180,
                 description:
                   'The end angle of the torus ring segment in degrees (defines the end of the sweep around the main axis).'
               },
               Angle3: {
                 type: 'number',
+                minimum: 0,
+                maximum: 360,
                 default: 360,
                 description:
                   'The angular span of the tube cross-section in degrees (360 = full tube, < 360 = partial tube).'

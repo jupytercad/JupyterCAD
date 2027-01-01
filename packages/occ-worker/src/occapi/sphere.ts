@@ -9,6 +9,18 @@ export function _Sphere(
   _: IJCadContent
 ): OCC.TopoDS_Shape | undefined {
   const { Radius, Angle1, Angle2, Angle3, Placement } = arg;
+  if (
+    ![Angle1, Angle2, Angle3].every(Number.isFinite) ||
+    Angle1 < -90 ||
+    Angle1 > 90 ||
+    Angle2 < -90 ||
+    Angle2 > 90 ||
+    Angle3 < 0 ||
+    Angle3 > 360
+  ) {
+    return;
+  }
+
   const oc = getOcc();
   const sphere = new oc.BRepPrimAPI_MakeSphere_4(
     Radius,

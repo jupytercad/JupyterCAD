@@ -9,6 +9,18 @@ export function _Torus(
   _: IJCadContent
 ): OCC.TopoDS_Shape | undefined {
   const { Radius1, Radius2, Angle1, Angle2, Angle3, Placement } = arg;
+  if (
+    ![Angle1, Angle2, Angle3].every(Number.isFinite) ||
+    Angle1 < -180 ||
+    Angle1 > 180 ||
+    Angle2 < -180 ||
+    Angle2 > 180 ||
+    Angle3 < 0 ||
+    Angle3 > 360
+  ) {
+    return;
+  }
+
   const oc = getOcc();
   const torus = new oc.BRepPrimAPI_MakeTorus_4(
     Radius1,

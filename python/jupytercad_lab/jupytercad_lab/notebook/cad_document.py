@@ -494,9 +494,9 @@ class CadDocument(CommWidget):
 
         :param name: The name that will be used for the object in the document.
         :param radius: The radius of the sphere.
-        :param angle1: The revolution angle of the sphere on the X axis (0: no sphere, 180: half sphere, 360: full sphere).
-        :param angle2: The revolution angle of the sphere on the Y axis (0: no sphere, 180: half sphere, 360: full sphere).
-        :param angle3: The revolution angle of the sphere on the Z axis (0: no sphere, 180: half sphere, 360: full sphere).
+        :param angle1: The start latitude in degrees (-90 to 90).
+        :param angle2: The end latitude in degrees (-90 to 90).
+        :param angle3: The azimuthal span in degrees (0 to 360).
         :param color: The color of the sphere in hex format (e.g., "#FF5733") or RGB float list.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
@@ -540,9 +540,9 @@ class CadDocument(CommWidget):
         :param name: The name that will be used for the object in the document.
         :param radius1: The outer radius of the torus.
         :param radius2: The inner radius of the torus.
-        :param angle1: The revolution angle of the torus on the X axis (0: no torus, 180: half torus, 360: full torus).
-        :param angle2: The revolution angle of the torus on the Y axis (0: no torus, 180: half torus, 360: full torus).
-        :param angle3: The revolution angle of the torus on the Z axis (0: no torus, 180: half torus, 360: full torus).
+        :param angle1: The start angle of the torus ring segment in degrees (-180 to 180).
+        :param angle2: The end angle of the torus ring segment in degrees (-180 to 180).
+        :param angle3: The angular span of the tube cross-section in degrees (0 to 360).
         :param color: The color of the torus in hex format (e.g., "#FF5733") or RGB float list.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
