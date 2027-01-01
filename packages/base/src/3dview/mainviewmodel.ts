@@ -117,7 +117,9 @@ export class MainViewModel implements IDisposable {
         const { result, postResult, failed } = msg.payload;
         const failedNames = failed.join(', ');
         if (failedNames && failedNames !== this._failedNames) {
-          Notification.warning(`Could not build ${failedNames}`);
+          Notification.warning(`Could not build ${failedNames}`, {
+            autoClose: 5000
+          });
         }
         this._failedNames = failedNames;
         const rawPostResult: IDict<IPostOperatorInput> = {};
