@@ -15,7 +15,7 @@ import {
   WorkerAction,
   IJCadContent
 } from '@jupytercad/schema';
-import { showErrorMessage } from '@jupyterlab/apputils';
+import { Notification, showErrorMessage } from '@jupyterlab/apputils';
 import { ObservableMap } from '@jupyterlab/observables';
 import {
   JSONObject,
@@ -113,7 +113,14 @@ export class MainViewModel implements IDisposable {
   messageHandler(msg: IMainMessage): void {
     switch (msg.action) {
       case MainAction.DISPLAY_SHAPE: {
-        const { result, postResult } = msg.payload;
+        const { result, postResult, failed } = msg.payload;
+        const failedNames = failed.join(', ');
+        if (failedNames && failedNames !== this._failedNames) {
+          Notification.warning(`Could not build ${failedNames}`, {
+            autoClose: 5000
+          });
+        }
+        this._failedNames = failedNames;
         const rawPostResult: IDict<IPostOperatorInput> = {};
         const threejsPostResult: IDict<IPostOperatorInput> = {};
 
@@ -322,6 +329,7 @@ export class MainViewModel implements IDisposable {
   private _worker: IJCadWorker;
   private _postWorkerId: Map<string, IJCadWorker> = new Map();
   private _firstRender = true;
+  private _failedNames = '';
   private _id: string;
   private _renderSignal = new Signal<
     this,
