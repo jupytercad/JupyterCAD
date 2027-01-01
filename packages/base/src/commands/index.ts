@@ -112,6 +112,8 @@ const OPERATORS = {
         LengthFwd: 10,
         LengthRev: 0,
         Solid: false,
+        Reversed: false,
+        Symmetric: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };

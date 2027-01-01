@@ -5,7 +5,7 @@ from pathlib import Path
 
 import jupyter_ydoc  # noqa: F401
 
-from jupytercad_core.schema import IChamfer, IFillet
+from jupytercad_core.schema import IChamfer, IExtrusion, IFillet
 from jupytercad_core.schema.interfaces.chamfer import IChamferEdge
 from jupytercad_core.schema.interfaces.fillet import IFilletEdge
 from jupytercad_lab.notebook.cad_document import CadDocument, OBJECT_FACTORY
@@ -118,6 +118,64 @@ class CadDocumentEdgeTests(unittest.TestCase):
         self.assertEqual(
             objects["Single"]["parameters"]["Edge"], [{"index": 5, "d2": 0.4}]
         )
+
+
+class CadDocumentExtrusionTests(unittest.TestCase):
+    def test_generated_model_defaults_new_flags_to_false(self):
+        extrusion = IExtrusion(
+            Base="Sketch",
+            Dir=[0, 0, 1],
+            LengthFwd=10,
+            LengthRev=0,
+            Solid=True,
+            Placement={
+                "Position": [0, 0, 0],
+                "Axis": [0, 0, 1],
+                "Angle": 0,
+            },
+        )
+
+        self.assertIs(extrusion.Reversed, False)
+        self.assertIs(extrusion.Symmetric, False)
+
+    def test_extrude_emits_reversed_and_symmetric(self):
+        document = CadDocument()
+        document.add_box(name="Box")
+        document.extrude(name="Aligned", shape="Box", reversed=True, symmetric=True)
+        objects = {obj["name"]: obj for obj in document._objects_array.to_py()}
+
+        parameters = objects["Aligned"]["parameters"]
+        self.assertIs(parameters["Reversed"], True)
+        self.assertIs(parameters["Symmetric"], True)
+
+    def test_extrude_preserves_legacy_positional_arguments(self):
+        document = CadDocument()
+        document.add_box(name="Box")
+        document.extrude(
+            "Legacy",
+            "Box",
+            [0, 0, 2],
+            4,
+            1,
+            True,
+            "#FF5733",
+            [1, 2, 3],
+            [0, 1, 0],
+            45,
+        )
+        objects = {obj["name"]: obj for obj in document._objects_array.to_py()}
+
+        parameters = objects["Legacy"]["parameters"]
+        self.assertEqual(parameters["Dir"], [0, 0, 2])
+        self.assertEqual(parameters["LengthFwd"], 4)
+        self.assertEqual(parameters["LengthRev"], 1)
+        self.assertIs(parameters["Solid"], True)
+        self.assertEqual(parameters["Color"], "#FF5733")
+        self.assertEqual(parameters["Placement"]["Position"], [1, 2, 3])
+        self.assertEqual(parameters["Placement"]["Axis"], [0, 1, 0])
+        self.assertEqual(parameters["Placement"]["Angle"], 45)
+        self.assertIs(parameters["Reversed"], False)
+        self.assertIs(parameters["Symmetric"], False)
 
 
 if __name__ == "__main__":
