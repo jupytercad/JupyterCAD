@@ -116,6 +116,11 @@ const CustomArrayField: React.FC<IProps> = props => {
     );
   };
 
+  const labels =
+    schema.items?.type === 'number' && formData.length === 3
+      ? ['X', 'Y', 'Z']
+      : [];
+
   const renderInputField = (value: any, index: number) => {
     const mixed = mixedItemSchemas(schema.items);
     if (mixed) {
@@ -141,6 +146,7 @@ const CustomArrayField: React.FC<IProps> = props => {
       return (
         <input
           type="number"
+          aria-label={`${name} ${labels[index] ?? index + 1}`}
           value={value}
           step="any"
           required={required}
@@ -197,6 +203,7 @@ const CustomArrayField: React.FC<IProps> = props => {
             key={index}
             className={mixed ? 'array-item array-item-mixed' : 'array-item'}
           >
+            {labels[index] && <label>{labels[index]}</label>}
             {renderInputField(value, index)}
 
             {errorSchema?.[index]?.__errors?.length > 0 && (
