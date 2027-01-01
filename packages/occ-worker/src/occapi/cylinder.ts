@@ -4,6 +4,8 @@ import { ICylinder, IJCadContent } from '@jupytercad/schema';
 import { getOcc } from './common';
 import { setShapePlacement, toRad } from './common';
 
+const MAX_SKEW_ANGLE = 89.99999;
+
 function getBottomFace(
   oc: OCC.OpenCascadeInstance,
   shape: OCC.TopoDS_Shape,
@@ -36,6 +38,15 @@ export function _Cylinder(
   const { Radius, Height, Angle, Placement, FirstAngle, SecondAngle } = arg;
   const firstAngle = FirstAngle ?? 0;
   const secondAngle = SecondAngle ?? 0;
+  if (
+    !Number.isFinite(firstAngle) ||
+    !Number.isFinite(secondAngle) ||
+    Math.abs(firstAngle) > MAX_SKEW_ANGLE ||
+    Math.abs(secondAngle) > MAX_SKEW_ANGLE
+  ) {
+    return;
+  }
+
   const oc = getOcc();
 
   let shape: OCC.TopoDS_Shape;
