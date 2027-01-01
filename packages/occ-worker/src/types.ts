@@ -15,6 +15,7 @@ import {
   IShapeMetadata,
   ISketchObject,
   ISphere,
+  ITube,
   ITorus,
   IWorkerMessageBase,
   WorkerAction
@@ -65,6 +66,7 @@ export type IAllOperatorFunc =
   | IOperatorFunc<IAny>
   | IOperatorFunc<IBox>
   | IOperatorFunc<ICylinder>
+  | IOperatorFunc<ITube>
   | IOperatorFunc<ISphere>
   | IOperatorFunc<ICone>
   | IOperatorFunc<ITorus>
@@ -80,6 +82,7 @@ export type IAllOperatorFunc =
 export type IOperatorArg = IAny &
   IBox &
   ICylinder &
+  ITube &
   ISphere &
   ICone &
   ITorus &

@@ -39,6 +39,7 @@ import {
   pencilSolidIcon,
   requestAPI,
   sphereIcon,
+  tubeIcon,
   torusIcon,
   transformIcon,
   unionIcon,
@@ -491,6 +492,18 @@ export function addCommands(
     icon: cylinderIcon,
     describedBy: { args: { type: 'object', properties: {} } },
     execute: Private.createPart('cylinder', tracker, commands)
+  });
+
+  commands.addCommand(CommandIDs.newTube, {
+    label: trans.__('New Tube'),
+    isEnabled: () => {
+      return tracker.currentWidget
+        ? tracker.currentWidget.model.sharedModel.editable
+        : false;
+    },
+    icon: tubeIcon,
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: Private.createPart('tube', tracker, commands)
   });
 
   commands.addCommand(CommandIDs.newSphere, {
@@ -1001,6 +1014,7 @@ export namespace CommandIDs {
 
   export const newBox = 'jupytercad:newBox';
   export const newCylinder = 'jupytercad:newCylinder';
+  export const newTube = 'jupytercad:newTube';
   export const newSphere = 'jupytercad:newSphere';
   export const newCone = 'jupytercad:newCone';
   export const newTorus = 'jupytercad:newTorus';

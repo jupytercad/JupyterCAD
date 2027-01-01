@@ -11,6 +11,7 @@ import {
   IIntersection,
   ISketchObject,
   ISphere,
+  ITube,
   ITorus
 } from '@jupytercad/schema';
 
@@ -30,12 +31,15 @@ import { operatorCache } from './operatorCache';
 import { _PostOperator } from './postOperator';
 import { _SketchObject } from './sketchObject';
 import { _Sphere } from './sphere';
+import { _Tube } from './tube';
 import { _Torus } from './torus';
 
 export const Any = operatorCache<IAny>('Part::Any', _Any);
 export const Box = operatorCache<IBox>('Part::Box', _Box);
 
 export const Cylinder = operatorCache<ICylinder>('Part::Cylinder', _Cylinder);
+
+export const Tube = operatorCache<ITube>('Part::Tube', _Tube);
 
 export const Sphere = operatorCache<ISphere>('Part::Sphere', _Sphere);
 
@@ -77,6 +81,7 @@ export function initShapesFactory() {
   setShapesFactory('Part::Any', Any);
   setShapesFactory('Part::Box', Box);
   setShapesFactory('Part::Cylinder', Cylinder);
+  setShapesFactory('Part::Tube', Tube);
   setShapesFactory('Part::Sphere', Sphere);
   setShapesFactory('Part::Cone', Cone);
   setShapesFactory('Part::Torus', Torus);

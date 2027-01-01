@@ -17,6 +17,7 @@ import intersectionIconStr from '../style/icon/intersection.svg';
 import explodedIconStr from '../style/icon/exploded.svg';
 import minimizeIconStr from '../style/icon/minimize.svg';
 import sphereIconStr from '../style/icon/sphere.svg';
+import tubeIconStr from '../style/icon/tube.svg';
 import torusIconStr from '../style/icon/torus.svg';
 import unionIconStr from '../style/icon/union.svg';
 import clippingIconStr from '../style/icon/clipPlane.svg';
@@ -79,6 +80,11 @@ export const sphereIcon = new LabIcon({
 export const cylinderIcon = new LabIcon({
   name: 'jupytercad:cylinder-icon',
   svgstr: cylinderIconStr
+});
+
+export const tubeIcon = new LabIcon({
+  name: 'jupytercad:tube-icon',
+  svgstr: tubeIconStr
 });
 
 export const torusIcon = new LabIcon({

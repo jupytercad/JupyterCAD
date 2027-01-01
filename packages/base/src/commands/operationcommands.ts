@@ -12,6 +12,7 @@ import {
   IJCadObject,
   IJupyterCadDoc,
   ISphere,
+  ITube,
   ITorus
 } from '@jupytercad/schema';
 import { WidgetTracker } from '@jupyterlab/apputils';
@@ -30,6 +31,7 @@ import { handleRemoveObject } from '../panelview';
 export namespace ShapeCreationCommandIDs {
   export const newBoxWithParams = 'jupytercad:newBoxWithParams';
   export const newCylinderWithParams = 'jupytercad:newCylinderWithParams';
+  export const newTubeWithParams = 'jupytercad:newTubeWithParams';
   export const newSphereWithParams = 'jupytercad:newSphereWithParams';
   export const newConeWithParams = 'jupytercad:newConeWithParams';
   export const newTorusWithParams = 'jupytercad:newTorusWithParams';
@@ -38,6 +40,7 @@ export namespace ShapeCreationCommandIDs {
 export const ShapeCreationCommandMap = {
   'Part::Box': ShapeCreationCommandIDs.newBoxWithParams,
   'Part::Cylinder': ShapeCreationCommandIDs.newCylinderWithParams,
+  'Part::Tube': ShapeCreationCommandIDs.newTubeWithParams,
   'Part::Sphere': ShapeCreationCommandIDs.newSphereWithParams,
   'Part::Cone': ShapeCreationCommandIDs.newConeWithParams,
   'Part::Torus': ShapeCreationCommandIDs.newTorusWithParams
@@ -172,6 +175,71 @@ export function addShapeCreationCommands(options: {
       }
       const objectModel: IJCadObject = {
         shape: 'Part::Cylinder',
+        parameters,
+        visible: true,
+        name: Name
+      };
+
+      await addObjectToSharedModel({ objectModel, jcadWidget: current });
+    }) as any
+  });
+  commands.addCommand(ShapeCreationCommandIDs.newTubeWithParams, {
+    label: trans.__('New Tube From Parameters'),
+    isEnabled: () => true,
+    describedBy: {
+      args: {
+        type: 'object',
+        required: ['filePath', 'Name', 'parameters'],
+        properties: {
+          filePath: {
+            type: 'string',
+            description: 'The path to the jcad file to be modified'
+          },
+          Name: { type: 'string', description: 'Name of the new object' },
+          parameters: {
+            type: 'object',
+            required: ['OuterRadius', 'InnerRadius', 'Height', 'Placement'],
+            properties: {
+              OuterRadius: {
+                type: 'number',
+                exclusiveMinimum: 0,
+                description: 'The outer radius of the tube'
+              },
+              InnerRadius: {
+                type: 'number',
+                minimum: 0,
+                description:
+                  'The inner radius of the tube (must be smaller than the outer radius)'
+              },
+              Height: {
+                type: 'number',
+                exclusiveMinimum: 0,
+                description: 'The height of the tube along its local Z axis'
+              },
+              Color: {
+                type: 'string',
+                description: 'The color of the tube',
+                default: '#808080'
+              },
+              Placement: DEFAULT_PLACEMENT_SCHEMA
+            }
+          }
+        }
+      }
+    },
+    execute: (async (args: {
+      filePath: string;
+      Name: string;
+      parameters: ITube;
+    }) => {
+      const { Name, filePath, parameters } = args;
+      const current = tracker.find(w => w.model.filePath === filePath);
+
+      if (!current) {
+        return;
+      }
+      const objectModel: IJCadObject = {
+        shape: 'Part::Tube',
         parameters,
         visible: true,
         name: Name

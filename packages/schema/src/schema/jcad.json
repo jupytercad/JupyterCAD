@@ -40,6 +40,7 @@
         "Part::Any",
         "Part::Box",
         "Part::Cylinder",
+        "Part::Tube",
         "Part::Sphere",
         "Part::Cone",
         "Part::Torus",

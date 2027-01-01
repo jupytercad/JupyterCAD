@@ -150,6 +150,19 @@ export const PARTS = {
       };
     }
   },
+  tube: {
+    title: 'Tube parameters',
+    shape: 'Part::Tube',
+    default: (model: IJupyterCadModel) => {
+      return {
+        Name: newName('Tube', model),
+        OuterRadius: 5,
+        InnerRadius: 2,
+        Height: 10,
+        Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
+      };
+    }
+  },
   sphere: {
     title: 'Sphere parameters',
     shape: 'Part::Sphere',

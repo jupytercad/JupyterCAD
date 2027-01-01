@@ -119,6 +119,16 @@ class CadDocumentEdgeTests(unittest.TestCase):
             objects["Single"]["parameters"]["Edge"], [{"index": 5, "d2": 0.4}]
         )
 
+    def test_add_tube(self):
+        document = CadDocument()
+        document.add_tube(name="Tube")
+        obj = document._objects_array.to_py()[0]
+
+        self.assertEqual(obj["shape"], "Part::Tube")
+        self.assertEqual(obj["parameters"]["OuterRadius"], 5)
+        self.assertEqual(obj["parameters"]["InnerRadius"], 2)
+        self.assertEqual(obj["parameters"]["Height"], 10)
+
 
 if __name__ == "__main__":
     unittest.main()
