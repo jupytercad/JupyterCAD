@@ -116,6 +116,14 @@ export class ToolbarWidget extends ReactiveToolbar {
           })
         );
         this.addItem(
+          'New Prism',
+          new CommandToolbarButton({
+            id: CommandIDs.newPrism,
+            label: '',
+            commands: options.commands
+          })
+        );
+        this.addItem(
           'New Sphere',
           new CommandToolbarButton({
             id: CommandIDs.newSphere,

@@ -119,6 +119,18 @@ class CadDocumentEdgeTests(unittest.TestCase):
             objects["Single"]["parameters"]["Edge"], [{"index": 5, "d2": 0.4}]
         )
 
+    def test_add_prism(self):
+        document = CadDocument()
+        document.add_prism(name="Prism")
+        obj = document._objects_array.to_py()[0]
+
+        self.assertEqual(obj["shape"], "Part::Prism")
+        self.assertEqual(obj["parameters"]["Polygon"], 6)
+        self.assertEqual(obj["parameters"]["Circumradius"], 2)
+        self.assertEqual(obj["parameters"]["Height"], 10)
+        self.assertEqual(obj["parameters"]["FirstAngle"], 0)
+        self.assertEqual(obj["parameters"]["SecondAngle"], 0)
+
 
 if __name__ == "__main__":
     unittest.main()

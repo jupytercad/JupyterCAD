@@ -37,6 +37,7 @@ import {
   intersectionIcon,
   isJupyterLite,
   pencilSolidIcon,
+  prismIcon,
   requestAPI,
   sphereIcon,
   torusIcon,
@@ -491,6 +492,18 @@ export function addCommands(
     icon: cylinderIcon,
     describedBy: { args: { type: 'object', properties: {} } },
     execute: Private.createPart('cylinder', tracker, commands)
+  });
+
+  commands.addCommand(CommandIDs.newPrism, {
+    label: trans.__('New Prism'),
+    isEnabled: () => {
+      return tracker.currentWidget
+        ? tracker.currentWidget.model.sharedModel.editable
+        : false;
+    },
+    icon: prismIcon,
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: Private.createPart('prism', tracker, commands)
   });
 
   commands.addCommand(CommandIDs.newSphere, {
@@ -1001,6 +1014,7 @@ export namespace CommandIDs {
 
   export const newBox = 'jupytercad:newBox';
   export const newCylinder = 'jupytercad:newCylinder';
+  export const newPrism = 'jupytercad:newPrism';
   export const newSphere = 'jupytercad:newSphere';
   export const newCone = 'jupytercad:newCone';
   export const newTorus = 'jupytercad:newTorus';

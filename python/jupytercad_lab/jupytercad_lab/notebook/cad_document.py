@@ -19,6 +19,7 @@ from jupytercad_core.schema import (
     IFillet,
     IFuse,
     IIntersection,
+    IPrism,
     ISketchObject,
     ISphere,
     ITorus,
@@ -467,6 +468,53 @@ class CadDocument(CommWidget):
                 "Radius": radius,
                 "Height": height,
                 "Angle": angle,
+                "Color": color,
+                "Placement": {
+                    "Position": position,
+                    "Axis": rotation_axis,
+                    "Angle": rotation_angle,
+                },
+            },
+        }
+        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+
+    def add_prism(
+        self,
+        name: str = "",
+        polygon: int = 6,
+        circumradius: float = 2,
+        height: float = 10,
+        first_angle: float = 0,
+        second_angle: float = 0,
+        color: str = "#808080",
+        position: list[float] = [0, 0, 0],
+        rotation_axis: list[float] = [0, 0, 1],
+        rotation_angle: float = 0,
+    ) -> CadDocument:
+        """
+        Add a prism to the document.
+
+        :param name: The name that will be used for the object in the document.
+        :param polygon: The number of sides of the prism base (at least 3).
+        :param circumradius: The circumradius of the prism base.
+        :param height: The height of the prism.
+        :param first_angle: The skew angle in the local X direction, in degrees.
+        :param second_angle: The skew angle in the local Y direction, in degrees.
+        :param color: The color of the prism in hex format (e.g., "#FF5733") or RGB float list.
+        :param position: The shape 3D position.
+        :param rotation_axis: The 3D axis used for the rotation.
+        :param rotation_angle: The shape rotation angle, in degrees.
+        :return: The document itself.
+        """
+        data = {
+            "shape": Parts.Part__Prism.value,
+            "name": name if name else self._new_name("Prism"),
+            "parameters": {
+                "Polygon": polygon,
+                "Circumradius": circumradius,
+                "Height": height,
+                "FirstAngle": first_angle,
+                "SecondAngle": second_angle,
                 "Color": color,
                 "Placement": {
                     "Position": position,
@@ -1010,6 +1058,7 @@ class PythonJcadObject(BaseModel):
         | IExtrusion
         | IIntersection
         | IFuse
+        | IPrism
         | ISphere
         | ITorus
         | ISketchObject
@@ -1083,6 +1132,7 @@ OBJECT_FACTORY.register_factory(Parts.Part__Cylinder.value, ICylinder)
 OBJECT_FACTORY.register_factory(Parts.Part__Extrusion.value, IExtrusion)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiCommon.value, IIntersection)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiFuse.value, IFuse)
+OBJECT_FACTORY.register_factory(Parts.Part__Prism.value, IPrism)
 OBJECT_FACTORY.register_factory(Parts.Part__Sphere.value, ISphere)
 OBJECT_FACTORY.register_factory(Parts.Part__Torus.value, ITorus)
 OBJECT_FACTORY.register_factory(Parts.Sketcher__SketchObject.value, ISketchObject)
