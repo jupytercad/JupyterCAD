@@ -13,6 +13,8 @@ import { v4 as uuid } from 'uuid';
 import { MainViewModel } from '../3dview/mainviewmodel';
 import { JupyterCadWidget } from '../widget';
 
+export const DEFAULT_COLOR = '#808080';
+
 export const DEFAULT_PLACEMENT_SCHEMA = {
   type: 'object',
   description: 'Placement of the object',
