@@ -1,0 +1,69 @@
+{
+  "type": "object",
+  "title": "IWedge",
+  "description": "Part::Wedge",
+  "required": [
+    "Xmin",
+    "Ymin",
+    "Zmin",
+    "X2min",
+    "Z2min",
+    "Xmax",
+    "Ymax",
+    "Zmax",
+    "X2max",
+    "Z2max",
+    "Placement"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "Xmin": {
+      "type": "number",
+      "description": "Minimum X coordinate at Ymin"
+    },
+    "Ymin": {
+      "type": "number",
+      "description": "Minimum Y coordinate"
+    },
+    "Zmin": {
+      "type": "number",
+      "description": "Minimum Z coordinate at Ymin"
+    },
+    "X2min": {
+      "type": "number",
+      "description": "Minimum X coordinate at Ymax"
+    },
+    "Z2min": {
+      "type": "number",
+      "description": "Minimum Z coordinate at Ymax"
+    },
+    "Xmax": {
+      "type": "number",
+      "description": "Maximum X coordinate at Ymin"
+    },
+    "Ymax": {
+      "type": "number",
+      "description": "Maximum Y coordinate"
+    },
+    "Zmax": {
+      "type": "number",
+      "description": "Maximum Z coordinate at Ymin"
+    },
+    "X2max": {
+      "type": "number",
+      "description": "Maximum X coordinate at Ymax"
+    },
+    "Z2max": {
+      "type": "number",
+      "description": "Maximum Z coordinate at Ymax"
+    },
+    "Color": {
+      "type": "string",
+      "description": "The color of the wedge",
+      "default": "#808080"
+    },
+    "Placement": {
+      "$ref": "./placement.json"
+    }
+  }
+}

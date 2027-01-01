@@ -19,6 +19,7 @@ import minimizeIconStr from '../style/icon/minimize.svg';
 import sphereIconStr from '../style/icon/sphere.svg';
 import torusIconStr from '../style/icon/torus.svg';
 import unionIconStr from '../style/icon/union.svg';
+import wedgeIconStr from '../style/icon/wedge.svg';
 import clippingIconStr from '../style/icon/clipPlane.svg';
 import chamferIconStr from '../style/icon/chamfer.svg';
 import filletIconStr from '../style/icon/fillet.svg';
@@ -84,6 +85,11 @@ export const cylinderIcon = new LabIcon({
 export const torusIcon = new LabIcon({
   name: 'jupytercad:torus-icon',
   svgstr: torusIconStr
+});
+
+export const wedgeIcon = new LabIcon({
+  name: 'jupytercad:wedge-icon',
+  svgstr: wedgeIconStr
 });
 
 export const cutIcon = new LabIcon({

@@ -18,6 +18,7 @@ mainBuild:
     - symbol: BRepBuilderAPI_MakeEdge
     - symbol: BRepBuilderAPI_MakeFace
     - symbol: BRepBuilderAPI_MakeShape
+    - symbol: BRepBuilderAPI_MakeSolid
     - symbol: BRepBuilderAPI_MakeVertex
     - symbol: BRepBuilderAPI_MakeWire
     - symbol: BRepBuilderAPI_ModifyShape
@@ -27,6 +28,8 @@ mainBuild:
     - symbol: BRepGProp
     - symbol: BRepMesh_DiscretRoot
     - symbol: BRepMesh_IncrementalMesh
+    - symbol: BRepPrim_GWedge
+    - symbol: BRepPrim_Wedge
     - symbol: BRepPrimAPI_MakeBox
     - symbol: BRepPrimAPI_MakeCone
     - symbol: BRepPrimAPI_MakeCylinder
@@ -95,6 +98,7 @@ mainBuild:
     - symbol: TopoDS_Iterator
     - symbol: TopoDS_Shape
     - symbol: TopoDS_Shell
+    - symbol: TopoDS_Solid
     - symbol: TopoDS_Vertex
     - symbol: TopoDS_Wire
     - symbol: TopTools_FormatVersion

@@ -15,7 +15,8 @@ const PRIMITIVE_OPERATORS = [
   'Part::Cylinder',
   'Part::Sphere',
   'Part::Cone',
-  'Part::Torus'
+  'Part::Torus',
+  'Part::Wedge'
 ] as const;
 const BOOLEAN_OPERATORS = [
   'Part::Cut',

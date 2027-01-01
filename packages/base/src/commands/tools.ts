@@ -192,6 +192,26 @@ export const PARTS = {
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
+  },
+  wedge: {
+    title: 'Wedge parameters',
+    shape: 'Part::Wedge',
+    default: (model: IJupyterCadModel) => {
+      return {
+        Name: newName('Wedge', model),
+        Xmin: 0,
+        Ymin: 0,
+        Zmin: 0,
+        X2min: 2,
+        Z2min: 2,
+        Xmax: 10,
+        Ymax: 10,
+        Zmax: 10,
+        X2max: 8,
+        Z2max: 8,
+        Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
+      };
+    }
   }
 };
 

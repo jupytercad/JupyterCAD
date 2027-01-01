@@ -11,7 +11,8 @@ import {
   IIntersection,
   ISketchObject,
   ISphere,
-  ITorus
+  ITorus,
+  IWedge
 } from '@jupytercad/schema';
 
 import { _Any } from './any';
@@ -31,6 +32,7 @@ import { _PostOperator } from './postOperator';
 import { _SketchObject } from './sketchObject';
 import { _Sphere } from './sphere';
 import { _Torus } from './torus';
+import { _Wedge } from './wedge';
 
 export const Any = operatorCache<IAny>('Part::Any', _Any);
 export const Box = operatorCache<IBox>('Part::Box', _Box);
@@ -42,6 +44,8 @@ export const Sphere = operatorCache<ISphere>('Part::Sphere', _Sphere);
 export const Cone = operatorCache<ICone>('Part::Cone', _Cone);
 
 export const Torus = operatorCache<ITorus>('Part::Torus', _Torus);
+
+export const Wedge = operatorCache<IWedge>('Part::Wedge', _Wedge);
 
 export const SketchObject = operatorCache<ISketchObject>(
   'Sketcher::SketchObject',
@@ -80,6 +84,7 @@ export function initShapesFactory() {
   setShapesFactory('Part::Sphere', Sphere);
   setShapesFactory('Part::Cone', Cone);
   setShapesFactory('Part::Torus', Torus);
+  setShapesFactory('Part::Wedge', Wedge);
   setShapesFactory('Part::Cut', Cut);
   setShapesFactory('Part::MultiFuse', Fuse);
   setShapesFactory('Part::Extrusion', Extrude);

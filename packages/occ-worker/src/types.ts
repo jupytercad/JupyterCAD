@@ -16,6 +16,7 @@ import {
   ISketchObject,
   ISphere,
   ITorus,
+  IWedge,
   IWorkerMessageBase,
   WorkerAction
 } from '@jupytercad/schema';
@@ -68,6 +69,7 @@ export type IAllOperatorFunc =
   | IOperatorFunc<ISphere>
   | IOperatorFunc<ICone>
   | IOperatorFunc<ITorus>
+  | IOperatorFunc<IWedge>
   | IOperatorFunc<ICut>
   | IOperatorFunc<IFuse>
   | IOperatorFunc<IIntersection>
@@ -83,6 +85,7 @@ export type IOperatorArg = IAny &
   ISphere &
   ICone &
   ITorus &
+  IWedge &
   ICut &
   IFuse &
   IExtrusion &
