@@ -14,7 +14,8 @@ const rules = [
     type: 'javascript/auto',
     loader: 'file-loader',
     options: {
-      name: '[name].[ext]',
+      // JupyterLab serves static assets as immutable, so the URL must change with the content.
+      name: '[name].[sha256:contenthash:hex:16].[ext]'
     }
   }
 ];
