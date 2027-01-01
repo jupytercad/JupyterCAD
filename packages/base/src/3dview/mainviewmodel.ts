@@ -59,6 +59,9 @@ export class MainViewModel implements IDisposable {
     this._afterShowSignal.emit(null);
   }
 
+  get fitViewSignal(): ISignal<this, void> {
+    return this._fitViewSignal;
+  }
   get workerBusy(): ISignal<this, boolean> {
     return this._workerBusy;
   }
@@ -287,6 +290,10 @@ export class MainViewModel implements IDisposable {
     }
   }
 
+  fitView(): void {
+    this._fitViewSignal.emit();
+  }
+
   addAnnotation(id: string, value: IAnnotation): void {
     this._jcadModel.annotationModel?.addAnnotation(id, value);
   }
@@ -332,6 +339,7 @@ export class MainViewModel implements IDisposable {
     }
   >(this);
   private _afterShowSignal = new Signal<this, null>(this);
+  private _fitViewSignal = new Signal<this, void>(this);
   private _workerBusy = new Signal<this, boolean>(this);
   private _isDisposed = false;
 }

@@ -34,6 +34,7 @@ import {
   explodedViewIcon,
   extrusionIcon,
   filletIcon,
+  fitViewIcon,
   intersectionIcon,
   isJupyterLite,
   pencilSolidIcon,
@@ -704,6 +705,16 @@ export function addCommands(
     }
   });
 
+  commands.addCommand(CommandIDs.fitView, {
+    label: trans.__('Fit View'),
+    isEnabled: () => Boolean(tracker.currentWidget),
+    icon: fitViewIcon,
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: () => {
+      tracker.currentWidget?.content.currentViewModel?.fitView();
+    }
+  });
+
   commands.addCommand(CommandIDs.updateExplodedView, {
     label: trans.__('Exploded View'),
     isEnabled: () => Boolean(tracker.currentWidget),
@@ -1018,6 +1029,7 @@ export namespace CommandIDs {
   export const chamfer = 'jupytercad:chamfer';
   export const fillet = 'jupytercad:fillet';
 
+  export const fitView = 'jupytercad:fitView';
   export const updateAxes = 'jupytercad:updateAxes';
   export const updateExplodedView = 'jupytercad:updateExplodedView';
   export const updateCameraSettings = 'jupytercad:updateCameraSettings';

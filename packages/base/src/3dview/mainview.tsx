@@ -121,6 +121,7 @@ export class MainView extends React.Component<IProps, IStates> {
     );
     this._mainViewModel.renderSignal.connect(this._requestRender, this);
     this._mainViewModel.workerBusy.connect(this._workerBusyHandler, this);
+    this._mainViewModel.fitViewSignal.connect(this._fitView, this);
     this._mainViewModel.afterShowSignal.connect(this._handleWindowResize, this);
 
     this._raycaster.params.Line2 = { threshold: 50 };
@@ -211,6 +212,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
     this._mainViewModel.renderSignal.disconnect(this._requestRender, this);
     this._mainViewModel.workerBusy.disconnect(this._workerBusyHandler, this);
+    this._mainViewModel.fitViewSignal.disconnect(this._fitView, this);
     this._mainViewModel.dispose();
 
     document.removeEventListener('keydown', this._keyDownHandler);
@@ -1074,6 +1076,44 @@ export class MainView extends React.Component<IProps, IStates> {
     }
     this.setState(old => ({ ...old, loading: false }));
   };
+
+  private _fitView(): void {
+    const box = new THREE.Box3();
+    this._selectedMeshes.forEach(mesh => box.expandByObject(mesh));
+    if (box.isEmpty()) {
+      box.copy(this._boundingGroup);
+    }
+    if (box.isEmpty() || !this._controls.enabled) {
+      return;
+    }
+
+    const { center, radius } = box.getBoundingSphere(new THREE.Sphere());
+    const direction = this._camera.position
+      .clone()
+      .sub(this._controls.target)
+      .normalize();
+    let distance = 2 * radius;
+
+    if (this._camera instanceof THREE.PerspectiveCamera) {
+      const halfHeight = Math.tan(
+        THREE.MathUtils.degToRad(this._camera.fov / 2)
+      );
+      const halfAngle = Math.atan(
+        halfHeight * Math.min(1, this._camera.aspect)
+      );
+      distance = radius / Math.sin(halfAngle);
+    } else {
+      const { left, right, top, bottom } = this._camera;
+      this._camera.zoom = Math.min(right - left, top - bottom) / (2 * radius);
+      this._camera.far = Math.max(this._camera.far, 2 * distance);
+      this._camera.updateProjectionMatrix();
+    }
+
+    this._targetPosition = null;
+    this._controls.target.copy(center);
+    this._camera.position.copy(center).addScaledVector(direction, distance);
+    this._controls.update();
+  }
 
   private _updateRefLength(updateCamera = false): void {
     if (this._meshGroup && this._meshGroup.children.length) {

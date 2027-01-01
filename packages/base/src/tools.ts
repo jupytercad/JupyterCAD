@@ -22,6 +22,7 @@ import unionIconStr from '../style/icon/union.svg';
 import clippingIconStr from '../style/icon/clipPlane.svg';
 import chamferIconStr from '../style/icon/chamfer.svg';
 import filletIconStr from '../style/icon/fillet.svg';
+import fitViewIconStr from '../style/icon/fitView.svg';
 import wireframeIconStr from '../style/icon/wireframe.svg';
 import chevronRightStr from '../style/icon/chevron-right.svg';
 import pencilSolidStr from '../style/icon/pencil-solid.svg';
@@ -134,6 +135,11 @@ export const chamferIcon = new LabIcon({
 export const filletIcon = new LabIcon({
   name: 'jupytercad:fillet-icon',
   svgstr: filletIconStr
+});
+
+export const fitViewIcon = new LabIcon({
+  name: 'jupytercad:fit-view-icon',
+  svgstr: fitViewIconStr
 });
 
 export const wireframeIcon = new LabIcon({

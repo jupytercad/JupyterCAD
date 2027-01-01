@@ -245,6 +245,15 @@ export class ToolbarWidget extends ReactiveToolbar {
         this.addItem('separator6', new Separator());
 
         this.addItem(
+          'Fit View',
+          new CommandToolbarButton({
+            id: CommandIDs.fitView,
+            label: '',
+            commands: options.commands
+          })
+        );
+
+        this.addItem(
           'Axes Helper',
           new CommandToolbarButton({
             id: CommandIDs.updateAxes,
