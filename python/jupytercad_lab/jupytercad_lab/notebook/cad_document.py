@@ -659,9 +659,7 @@ class CadDocument(CommWidget):
                 },
             },
         }
-        self.set_visible(base, False)
-        self.set_visible(tool, False)
-        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+        return self._add_operator(data, base, tool)
 
     def fuse(
         self,
@@ -707,9 +705,7 @@ class CadDocument(CommWidget):
                 },
             },
         }
-        self.set_visible(shape1, False)
-        self.set_visible(shape2, False)
-        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+        return self._add_operator(data, shape1, shape2)
 
     def intersect(
         self,
@@ -756,9 +752,7 @@ class CadDocument(CommWidget):
                 },
             },
         }
-        self.set_visible(shape1, False)
-        self.set_visible(shape2, False)
-        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+        return self._add_operator(data, shape1, shape2)
 
     def extrude(
         self,
@@ -811,8 +805,7 @@ class CadDocument(CommWidget):
                 },
             },
         }
-        self.set_visible(shape, False)
-        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+        return self._add_operator(data, shape)
 
     def chamfer(
         self,
@@ -860,8 +853,7 @@ class CadDocument(CommWidget):
                 },
             },
         }
-        self.set_visible(shape, False)
-        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+        return self._add_operator(data, shape)
 
     def fillet(
         self,
@@ -909,8 +901,14 @@ class CadDocument(CommWidget):
                 },
             },
         }
-        self.set_visible(shape, False)
-        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+        return self._add_operator(data, shape)
+
+    def _add_operator(self, data: dict, *operands: str) -> CadDocument:
+        new_object = OBJECT_FACTORY.create_object(data, self)
+        if not self.check_exist(new_object.name):
+            for name in operands:
+                self.set_visible(name, False)
+        return self.add_object(new_object)
 
     def _get_operand(self, shape: str | int | None, default_idx: int = -1):
         if isinstance(shape, str):
