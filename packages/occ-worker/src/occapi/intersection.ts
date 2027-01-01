@@ -30,13 +30,27 @@ export function _Intersection(
       }
     }
   });
-  const operator = new oc.BRepAlgoAPI_Common_3(
-    occShapes[0],
-    occShapes[1],
-    new oc.Message_ProgressRange_1()
-  );
-  if (operator.IsDone()) {
-    return setShapePlacement(operator.Shape(), Placement);
+
+  if (occShapes.length < 2) {
+    return;
   }
-  return;
+
+  let commonShape = occShapes[0];
+
+  for (let i = 1; i < occShapes.length; i++) {
+    const operator = new oc.BRepAlgoAPI_Common_3(
+      commonShape,
+      occShapes[i],
+      new oc.Message_ProgressRange_1()
+    );
+
+    if (operator.IsDone()) {
+      commonShape = operator.Shape();
+    } else {
+      console.error(`Intersection failed at index ${i}`);
+      return;
+    }
+  }
+
+  return setShapePlacement(commonShape, Placement);
 }

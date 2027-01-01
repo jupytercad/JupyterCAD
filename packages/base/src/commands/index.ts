@@ -57,6 +57,7 @@ import {
 } from './operationcommands';
 import {
   getSelectedEdges,
+  getOperandNames,
   getSelectedMeshName,
   getSelectedObject,
   newName,
@@ -79,16 +80,12 @@ const OPERATORS = {
     shape: 'Part::Cut',
     getMissing: requireObjects(2),
     default: (model: IJupyterCadModel) => {
-      const objects = model.getAllObject();
-      const selected = model.localState?.selected?.value || {};
-      const sel0 = getSelectedMeshName(selected, 0);
-      const sel1 = getSelectedMeshName(selected, 1);
-      const baseName = sel0 || objects[0].name || '';
+      const [baseName, toolName] = getOperandNames(model);
       const baseModel = model.sharedModel.getObjectByName(baseName);
       return {
         Name: newName('Cut', model),
         Base: baseName,
-        Tool: sel1 || objects[1].name || '',
+        Tool: toolName,
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
@@ -122,17 +119,7 @@ const OPERATORS = {
     shape: 'Part::MultiFuse',
     getMissing: requireObjects(2),
     default: (model: IJupyterCadModel) => {
-      const objects = model.getAllObject();
-      const selected = model.localState?.selected?.value || {};
-
-      const selectedShapes = Object.keys(selected).map(key => key);
-
-      // Fallback to at least two objects if selection is empty
-      const baseShapes =
-        selectedShapes.length > 0
-          ? selectedShapes
-          : [objects[0].name || '', objects[1].name || ''];
-
+      const baseShapes = getOperandNames(model);
       const baseModel = model.sharedModel.getObjectByName(baseShapes[0]);
       return {
         Name: newName('Union', model),
@@ -148,15 +135,11 @@ const OPERATORS = {
     shape: 'Part::MultiCommon',
     getMissing: requireObjects(2),
     default: (model: IJupyterCadModel) => {
-      const objects = model.getAllObject();
-      const selected = model.localState?.selected?.value || {};
-      const sel0 = getSelectedMeshName(selected, 0);
-      const sel1 = getSelectedMeshName(selected, 1);
-      const baseName = sel0 || objects[0].name || '';
-      const baseModel = model.sharedModel.getObjectByName(baseName);
+      const baseShapes = getOperandNames(model);
+      const baseModel = model.sharedModel.getObjectByName(baseShapes[0]);
       return {
         Name: newName('Intersection', model),
-        Shapes: [baseName, sel1 || objects[1].name || ''],
+        Shapes: baseShapes,
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }

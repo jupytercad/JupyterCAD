@@ -225,6 +225,24 @@ export function getSelectedMeshName(
 }
 
 /**
+ * Gets the names of all the selected shapes, completed with other objects of
+ * the document when less than two are selected.
+ */
+export function getOperandNames(model: IJupyterCadModel): string[] {
+  const selected = model.localState?.selected?.value ?? {};
+  const names = new Set(
+    Object.keys(selected).map((_, i) => getSelectedMeshName(selected, i))
+  );
+  for (const { name } of model.getAllObject()) {
+    if (names.size >= 2) {
+      break;
+    }
+    names.add(name);
+  }
+  return [...names];
+}
+
+/**
  * Gets the selected edges from the selection object.
  * @param selection The selection object containing selected items
  * @returns An object containing the shape name and array of edge indices, or undefined if no edges are selected
