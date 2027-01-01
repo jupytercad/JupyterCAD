@@ -13,7 +13,8 @@ import { IOperatorArg, IOperatorFuncOutput } from './types';
 
 function buildModel(
   model: IJCadContent,
-  raiseOnFailure: boolean
+  raiseOnFailure: boolean,
+  failed: string[]
 ): { shapeData: IOperatorFuncOutput; jcObject: IJCadObject }[] {
   const outputModel: {
     shapeData: IOperatorFuncOutput;
@@ -72,6 +73,7 @@ function buildModel(
         throw e;
       }
       console.error(`Failed to build ${object.name}`, e);
+      failed.push(object.name);
     }
     if (shapeData) {
       outputModel.push({ shapeData, jcObject: object });
@@ -85,7 +87,8 @@ function loadFile(
   raiseOnFailure = false
 ): IDict | null {
   const { content } = payload;
-  const outputModel = buildModel(content, raiseOnFailure);
+  const failed: string[] = [];
+  const outputModel = buildModel(content, raiseOnFailure, failed);
 
   const parser = new OccParser(outputModel);
   const result = parser.execute(raiseOnFailure);
@@ -99,7 +102,7 @@ function loadFile(
     }
   });
 
-  return { result, postResult };
+  return { result, postResult, failed };
 }
 
 function dryRun(payload: { content: IJCadContent }) {

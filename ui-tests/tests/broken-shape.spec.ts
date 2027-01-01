@@ -32,6 +32,7 @@ test('Should open a file with a shape that cannot be built', async ({
   await page.goto();
   await page.contents.uploadContent(JSON.stringify(content), 'text', path);
   await page.notebook.openByPath(path);
+  await expect(page.getByText('Could not build Fillet 1')).toBeVisible();
   await page.waitForTimeout(5000);
   await expect(page.locator('div.jpcad-Spinner')).toHaveCSS('display', 'none', {
     timeout: 20000
