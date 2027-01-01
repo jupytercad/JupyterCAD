@@ -4,6 +4,7 @@ import {
   ICone,
   ICut,
   ICylinder,
+  IEllipsoid,
   IDict,
   IExtrusion,
   IFillet,
@@ -31,6 +32,7 @@ export namespace ShapeCreationCommandIDs {
   export const newBoxWithParams = 'jupytercad:newBoxWithParams';
   export const newCylinderWithParams = 'jupytercad:newCylinderWithParams';
   export const newSphereWithParams = 'jupytercad:newSphereWithParams';
+  export const newEllipsoidWithParams = 'jupytercad:newEllipsoidWithParams';
   export const newConeWithParams = 'jupytercad:newConeWithParams';
   export const newTorusWithParams = 'jupytercad:newTorusWithParams';
 }
@@ -39,6 +41,7 @@ export const ShapeCreationCommandMap = {
   'Part::Box': ShapeCreationCommandIDs.newBoxWithParams,
   'Part::Cylinder': ShapeCreationCommandIDs.newCylinderWithParams,
   'Part::Sphere': ShapeCreationCommandIDs.newSphereWithParams,
+  'Part::Ellipsoid': ShapeCreationCommandIDs.newEllipsoidWithParams,
   'Part::Cone': ShapeCreationCommandIDs.newConeWithParams,
   'Part::Torus': ShapeCreationCommandIDs.newTorusWithParams
 };
@@ -243,6 +246,104 @@ export function addShapeCreationCommands(options: {
       }
       const objectModel: IJCadObject = {
         shape: 'Part::Sphere',
+        parameters,
+        visible: true,
+        name: Name
+      };
+
+      await addObjectToSharedModel({ objectModel, jcadWidget: current });
+    }) as any
+  });
+  commands.addCommand(ShapeCreationCommandIDs.newEllipsoidWithParams, {
+    label: trans.__('New Ellipsoid From Parameters'),
+    isEnabled: () => true,
+    describedBy: {
+      args: {
+        type: 'object',
+        required: ['filePath', 'Name', 'parameters'],
+        properties: {
+          filePath: {
+            type: 'string',
+            description: 'The path to the jcad file to be modified'
+          },
+          Name: { type: 'string', description: 'Name of the new object' },
+          parameters: {
+            type: 'object',
+            required: [
+              'Radius1',
+              'Radius2',
+              'Radius3',
+              'Angle1',
+              'Angle2',
+              'Angle3',
+              'Placement'
+            ],
+            properties: {
+              Radius1: {
+                type: 'number',
+                minimum: 1e-7,
+                default: 2,
+                description: 'The radius along the local Z axis'
+              },
+              Radius2: {
+                type: 'number',
+                minimum: 1e-7,
+                default: 4,
+                description: 'The radius along the local X axis'
+              },
+              Radius3: {
+                type: 'number',
+                minimum: 0,
+                default: 4,
+                description:
+                  'The radius along the local Y axis (0 uses Radius2 for legacy FreeCAD compatibility)'
+              },
+              Angle1: {
+                type: 'number',
+                minimum: -90,
+                maximum: 90,
+                default: -90,
+                description: 'The start latitude in degrees (-90 = bottom pole)'
+              },
+              Angle2: {
+                type: 'number',
+                minimum: -90,
+                maximum: 90,
+                default: 90,
+                description:
+                  'The end latitude in degrees (90 = top pole); must be greater than Angle1'
+              },
+              Angle3: {
+                type: 'number',
+                exclusiveMinimum: 0,
+                maximum: 360,
+                default: 360,
+                description:
+                  'The azimuthal span around the local Z axis in degrees (360 = full ellipsoid)'
+              },
+              Color: {
+                type: 'string',
+                description: 'The color of the ellipsoid',
+                default: '#808080'
+              },
+              Placement: DEFAULT_PLACEMENT_SCHEMA
+            }
+          }
+        }
+      }
+    },
+    execute: (async (args: {
+      filePath: string;
+      Name: string;
+      parameters: IEllipsoid;
+    }) => {
+      const { Name, filePath, parameters } = args;
+      const current = tracker.find(w => w.model.filePath === filePath);
+      if (!current) {
+        return;
+      }
+      const objectModel: IJCadObject = {
+        shape: 'Part::Ellipsoid',
         parameters,
         visible: true,
         name: Name

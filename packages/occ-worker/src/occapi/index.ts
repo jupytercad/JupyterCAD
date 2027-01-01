@@ -6,6 +6,7 @@ import {
   ICone,
   ICut,
   ICylinder,
+  IEllipsoid,
   IExtrusion,
   IFuse,
   IIntersection,
@@ -20,6 +21,7 @@ import { setShapesFactory } from './common';
 import { _Cone } from './cone';
 import { _Cut } from './cut';
 import { _Cylinder } from './cylinder';
+import { _Ellipsoid } from './ellipsoid';
 import { _Extrude } from './extrude';
 import { _Fuse } from './fuse';
 import { _Chamfer } from './chamfer';
@@ -38,6 +40,11 @@ export const Box = operatorCache<IBox>('Part::Box', _Box);
 export const Cylinder = operatorCache<ICylinder>('Part::Cylinder', _Cylinder);
 
 export const Sphere = operatorCache<ISphere>('Part::Sphere', _Sphere);
+
+export const Ellipsoid = operatorCache<IEllipsoid>(
+  'Part::Ellipsoid',
+  _Ellipsoid
+);
 
 export const Cone = operatorCache<ICone>('Part::Cone', _Cone);
 
@@ -78,6 +85,7 @@ export function initShapesFactory() {
   setShapesFactory('Part::Box', Box);
   setShapesFactory('Part::Cylinder', Cylinder);
   setShapesFactory('Part::Sphere', Sphere);
+  setShapesFactory('Part::Ellipsoid', Ellipsoid);
   setShapesFactory('Part::Cone', Cone);
   setShapesFactory('Part::Torus', Torus);
   setShapesFactory('Part::Cut', Cut);

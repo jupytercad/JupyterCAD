@@ -14,6 +14,7 @@ const PRIMITIVE_OPERATORS = [
   'Part::Box',
   'Part::Cylinder',
   'Part::Sphere',
+  'Part::Ellipsoid',
   'Part::Cone',
   'Part::Torus'
 ] as const;

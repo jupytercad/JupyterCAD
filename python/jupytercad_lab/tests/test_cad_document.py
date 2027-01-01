@@ -119,6 +119,26 @@ class CadDocumentEdgeTests(unittest.TestCase):
             objects["Single"]["parameters"]["Edge"], [{"index": 5, "d2": 0.4}]
         )
 
+    def test_add_ellipsoid(self):
+        document = CadDocument()
+        document.add_ellipsoid(name="Ellipsoid")
+        document.add_ellipsoid(name="LegacyEllipsoid", radius3=0)
+        objects = {
+            obj["name"]: obj for obj in document._objects_array.to_py()
+        }
+
+        ellipsoid = objects["Ellipsoid"]
+        self.assertEqual(ellipsoid["shape"], "Part::Ellipsoid")
+        self.assertEqual(ellipsoid["parameters"]["Radius1"], 2)
+        self.assertEqual(ellipsoid["parameters"]["Radius2"], 4)
+        self.assertEqual(ellipsoid["parameters"]["Radius3"], 4)
+        self.assertEqual(ellipsoid["parameters"]["Angle1"], -90)
+        self.assertEqual(ellipsoid["parameters"]["Angle2"], 90)
+        self.assertEqual(ellipsoid["parameters"]["Angle3"], 360)
+        self.assertEqual(
+            objects["LegacyEllipsoid"]["parameters"]["Radius3"], 0
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

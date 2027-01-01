@@ -91,6 +91,10 @@ export class MainMenu extends MenuBar {
     });
     shapeMenu.addItem({
       type: 'command',
+      command: CommandIDs.newEllipsoid
+    });
+    shapeMenu.addItem({
+      type: 'command',
       command: CommandIDs.newSketch
     });
     shapeMenu.addItem({

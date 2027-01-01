@@ -164,6 +164,22 @@ export const PARTS = {
       };
     }
   },
+  ellipsoid: {
+    title: 'Ellipsoid parameters',
+    shape: 'Part::Ellipsoid',
+    default: (model: IJupyterCadModel) => {
+      return {
+        Name: newName('Ellipsoid', model),
+        Radius1: 2,
+        Radius2: 4,
+        Radius3: 4,
+        Angle1: -90,
+        Angle2: 90,
+        Angle3: 360,
+        Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
+      };
+    }
+  },
   cone: {
     title: 'Cone parameters',
     shape: 'Part::Cone',
