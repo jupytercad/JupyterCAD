@@ -44,6 +44,12 @@ export class FormDialog extends Dialog<IDict> {
           sourceData={options.sourceData}
           schema={options.schema}
           syncData={options.syncData}
+          customValidate={(formData, errors) => {
+            if (jcadModel.sharedModel.objectExists(formData.Name)) {
+              errors.Name.addError('This name is already used');
+            }
+            return errors;
+          }}
           cancel={cancelCallback}
           syncSelectedField={options.syncSelectedPropField}
         />
