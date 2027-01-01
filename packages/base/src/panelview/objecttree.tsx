@@ -415,15 +415,12 @@ class ObjectTreeReact extends React.Component<IProps, IStates> {
             if (id && id.length > 0) {
               const newSelection: { [key: string]: ISelection } = {};
               for (const subid of id) {
-                const name = subid as string;
-                if (name.includes('#')) {
-                  newSelection[name.split('#')[0]] = {
-                    type: 'shape'
-                  };
-                } else {
-                  newSelection[name] = {
-                    type: 'shape'
-                  };
+                const node = data.find(
+                  ({ id, items }) =>
+                    id === subid || items.some(item => item.id === subid)
+                );
+                if (node) {
+                  newSelection[node.id] = { type: 'shape' };
                 }
               }
               this.props.cpModel.jcadModel?.syncSelected(
