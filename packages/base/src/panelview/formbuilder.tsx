@@ -5,6 +5,13 @@ import validatorAjv8 from '@rjsf/validator-ajv8';
 import { IDict } from '../types';
 import CustomArrayField from './customarrayfield';
 
+const HIDDEN_FIELDS = ['Content', 'Geometry', 'Refine'];
+
+const omitHidden = (data: IDict = {}): IDict =>
+  Object.fromEntries(
+    Object.entries(data).filter(([key]) => !HIDDEN_FIELDS.includes(key))
+  );
+
 interface IStates {
   internalData?: IDict;
   schema?: IDict;
@@ -135,7 +142,7 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
         internalData
       }),
       () => {
-        this.props.syncData(e.formData);
+        this.props.syncData(internalData);
         this.props.cancel && this.props.cancel();
       }
     );
@@ -143,7 +150,14 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
 
   render(): React.ReactNode {
     if (this.props.schema) {
-      const schema = { ...this.props.schema, additionalProperties: true };
+      const schema = {
+        ...this.props.schema,
+        properties: omitHidden(this.props.schema.properties),
+        required: this.props.schema.required?.filter(
+          (key: string) => !HIDDEN_FIELDS.includes(key)
+        ),
+        additionalProperties: true
+      };
 
       const submitRef = React.createRef<HTMLButtonElement>();
 
@@ -160,7 +174,7 @@ export class ObjectPropertiesForm extends React.Component<IProps, IStates> {
             <WrappedFormComponent
               schema={schema}
               uiSchema={this.generateUiSchema(this.props.schema)}
-              formData={this.state.internalData}
+              formData={omitHidden(this.state.internalData)}
               onSubmit={this.onFormSubmit}
               liveValidate
               onFocus={(id, value) => {
