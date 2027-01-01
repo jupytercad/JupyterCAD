@@ -84,8 +84,14 @@ export class FormDialog extends Dialog<IDict> {
     };
 
     jcadModel?.clientStateChanged.connect(onClientSharedStateChanged);
-    super({ title: options.title, body, buttons: [Dialog.cancelButton()] });
+    super({
+      title: options.title,
+      body,
+      buttons: [Dialog.cancelButton()],
+      focusNodeSelector: 'input'
+    });
     this.addClass('jpcad-property-FormDialog');
+    this.ready.then(() => this.node.querySelector('input')?.select());
   }
 
   protected _evtKeydown(event: KeyboardEvent): void {
