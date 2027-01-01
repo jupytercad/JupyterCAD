@@ -2,6 +2,7 @@ import { IWorkerMessage } from '@jupytercad/occ-worker';
 import {
   IAnnotation,
   IDict,
+  IJCadObject,
   IJcadObjectDocChange,
   IJCadWorker,
   IJCadWorkerRegistry,
@@ -270,6 +271,20 @@ export class MainViewModel implements IDisposable {
     this._workerBusy.emit(false);
 
     return response;
+  }
+
+  /**
+   * Build an export object without adding it to the shared document.
+   */
+  exportObject(object: IJCadObject): void {
+    const content = this._jcadModel.getContent();
+    this._workerBusy.emit(true);
+    this._postMessage({
+      action: WorkerAction.LOAD_FILE,
+      payload: {
+        content: { ...content, objects: [...content.objects, object] }
+      }
+    });
   }
 
   postProcessWorkerHandler(msg: IMainMessage): void {

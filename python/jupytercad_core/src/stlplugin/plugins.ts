@@ -51,13 +51,11 @@ const activate = async (
   }
 
   const stlWorker = new ExportWorker({
-    tracker,
     shapeFormat: JCadWorkerSupportedFormat.STL
   });
   workerRegistry.registerWorker('jupytercad-stl:worker', stlWorker);
 
   const brepWorker = new ExportWorker({
-    tracker,
     shapeFormat: JCadWorkerSupportedFormat.BREP
   });
   workerRegistry.registerWorker('jupytercad-brep:worker', brepWorker);

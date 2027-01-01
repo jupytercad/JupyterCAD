@@ -1,7 +1,6 @@
 import {
   IJCadObject,
   IJCadWorker,
-  IJupyterCadTracker,
   IWorkerMessageBase,
   JCadWorkerSupportedFormat,
   WorkerAction
@@ -11,7 +10,6 @@ import { v4 as uuid } from 'uuid';
 
 export class ExportWorker implements IJCadWorker {
   constructor(options: ExportWorker.IOptions) {
-    this._tracker = options.tracker;
     this.shapeFormat = options.shapeFormat;
   }
 
@@ -80,33 +78,13 @@ export class ExportWorker implements IJCadWorker {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-
-    this._cleanupExportObject(objectName);
-  }
-
-  private _cleanupExportObject(exportObjectName: string): void {
-    const currentWidget = this._tracker.currentWidget;
-    if (!currentWidget) {
-      return;
-    }
-
-    const model = currentWidget.model;
-    const sharedModel = model.sharedModel;
-
-    if (sharedModel && sharedModel.objectExists(exportObjectName)) {
-      sharedModel.transact(() => {
-        sharedModel.removeObjectByName(exportObjectName);
-      });
-    }
   }
 
   private _ready = new PromiseDelegate<void>();
-  private _tracker: IJupyterCadTracker;
 }
 
 export namespace ExportWorker {
   export interface IOptions {
-    tracker: IJupyterCadTracker;
     shapeFormat: JCadWorkerSupportedFormat;
   }
 }
