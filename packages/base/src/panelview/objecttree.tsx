@@ -454,6 +454,17 @@ class ObjectTreeReact extends React.Component<IProps, IStates> {
                   isParentNode ? (opts.node.id as string) : null
                 }
                 onClick={() => this.handleNodeClick(opts.node.id as string)}
+                onContextMenu={() => {
+                  if (
+                    isParentNode &&
+                    !selectedNodes.includes(opts.node.id as string)
+                  ) {
+                    this.props.cpModel.jcadModel?.syncSelected(
+                      { [opts.node.id as string]: { type: 'shape' } },
+                      this.state.id
+                    );
+                  }
+                }}
               >
                 <div
                   style={{
