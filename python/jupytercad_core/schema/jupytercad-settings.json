@@ -15,6 +15,13 @@
       "description": "Choose between perspective or orthographic camera for the 3D viewport.",
       "enum": ["Perspective", "Orthographic"],
       "default": "Perspective"
+    },
+    "displayMode": {
+      "type": "string",
+      "title": "Display Mode",
+      "description": "Choose how objects are drawn in the 3D viewport.",
+      "enum": ["Shaded with edges", "Shaded", "X-Ray", "Wireframe"],
+      "default": "Shaded with edges"
     }
   }
 }

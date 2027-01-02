@@ -227,14 +227,6 @@ export class ToolbarWidget extends ReactiveToolbar {
           })
         );
         this.addItem(
-          'Toggle Wireframe',
-          new CommandToolbarButton({
-            id: CommandIDs.wireframe,
-            label: '',
-            commands: options.commands
-          })
-        );
-        this.addItem(
           'Turntable View',
           new CommandToolbarButton({
             id: CommandIDs.turntable,

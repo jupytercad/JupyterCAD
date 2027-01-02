@@ -40,7 +40,7 @@ export class OccParser {
           occShape,
           maxDeviation,
           false,
-          maxDeviation * 5,
+          maxDeviation * 2,
           true
         );
         const faceList = this._build_face_mesh(occShape);
@@ -231,7 +231,11 @@ export class OccParser {
 
       const theEdge: IEdge = {
         vertexCoord: [],
-        numberOfCoords: 0
+        numberOfCoords: 0,
+        seam: oc.BRep_Tool.IsClosed_2(
+          anEdge,
+          oc.TopoDS.Face_1(faceList.First_1())
+        )
       };
       let nbNodesInFace: number;
       if (!aPoly.IsNull()) {

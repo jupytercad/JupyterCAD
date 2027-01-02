@@ -19,6 +19,7 @@ import { JSONObject } from '@lumino/coreutils';
 import { Menu } from '@lumino/widgets';
 import { v4 as uuid } from 'uuid';
 
+import { setDisplayMode } from '../3dview/displaymode';
 import { DEFAULT_MESH_COLOR } from '../3dview/helpers';
 import { FormDialog } from '../formdialog';
 import keybindings from '../keybindings.json';
@@ -584,17 +585,21 @@ export function addCommands(
       return tracker.currentWidget !== null;
     },
     isToggled: () => {
-      const current = tracker.currentWidget?.content;
-      return current?.wireframe || false;
+      const model = tracker.currentWidget?.model;
+      return model?.jcadSettings.displayMode === 'Wireframe';
     },
     describedBy: { args: { type: 'object', properties: {} } },
     execute: async () => {
-      const current = tracker.currentWidget?.content;
-
-      if (!current) {
+      const model = tracker.currentWidget?.model;
+      if (!model) {
         return;
       }
-      current.wireframe = !current.wireframe;
+      await setDisplayMode(
+        model,
+        model.jcadSettings.displayMode === 'Wireframe'
+          ? 'Shaded with edges'
+          : 'Wireframe'
+      );
       commands.notifyCommandChanged(CommandIDs.wireframe);
     },
     icon: wireframeIcon
