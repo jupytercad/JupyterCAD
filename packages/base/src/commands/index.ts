@@ -151,13 +151,21 @@ const OPERATORS = {
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selected = model.localState?.selected?.value || {};
+      const selectedShapes = [
+        ...new Set(
+          Object.keys(selected).map((_, i) => getSelectedMeshName(selected, i))
+        )
+      ];
       const sel0 = getSelectedMeshName(selected, 0);
       const sel1 = getSelectedMeshName(selected, 1);
       const baseName = sel0 || objects[0].name || '';
+      const fallbackShapes = [baseName, sel1 || objects[1].name || ''];
+      const shapes =
+        selectedShapes.length > 2 ? selectedShapes : fallbackShapes;
       const baseModel = model.sharedModel.getObjectByName(baseName);
       return {
         Name: newName('Intersection', model),
-        Shapes: [baseName, sel1 || objects[1].name || ''],
+        Shapes: shapes,
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
