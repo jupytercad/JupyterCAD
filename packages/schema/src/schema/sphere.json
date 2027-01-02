@@ -12,15 +12,21 @@
     },
     "Angle1": {
       "type": "number",
-      "description": "First angle defining a spherical segment"
+      "minimum": -90,
+      "maximum": 90,
+      "description": "Start latitude in degrees (-90 to 90)"
     },
     "Angle2": {
       "type": "number",
-      "description": "Second angle defining a spherical segment"
+      "minimum": -90,
+      "maximum": 90,
+      "description": "End latitude in degrees (-90 to 90)"
     },
     "Angle3": {
       "type": "number",
-      "description": "The angle between the radii lying within the bounding semidisks"
+      "minimum": 0,
+      "maximum": 360,
+      "description": "Azimuthal span in degrees (0 to 360)"
     },
     "Color": {
       "type": "string",

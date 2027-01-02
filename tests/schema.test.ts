@@ -52,6 +52,51 @@ describe('3.1 chamfer and fillet schemas', () => {
   });
 });
 
+describe('sphere and torus angle schemas', () => {
+  const ajv = new Ajv({ strict: false });
+  const validateSphere = ajv.compile((forms as any)['Part::Sphere']);
+  const validateTorus = ajv.compile((forms as any)['Part::Torus']);
+  const sphere = (Angle1: number, Angle2: number, Angle3: number) => ({
+    Radius: 1,
+    Angle1,
+    Angle2,
+    Angle3,
+    Placement: placement
+  });
+  const torus = (Angle1: number, Angle2: number, Angle3: number) => ({
+    Radius1: 3,
+    Radius2: 1,
+    Angle1,
+    Angle2,
+    Angle3,
+    Placement: placement
+  });
+
+  it('enforces the FreeCAD angle bounds', () => {
+    expect(validateSphere(sphere(-90, 90, 360))).toBe(true);
+    expect(validateSphere(sphere(-91, 90, 360))).toBe(false);
+    expect(validateSphere(sphere(91, 90, 360))).toBe(false);
+    expect(validateSphere(sphere(-90, -91, 360))).toBe(false);
+    expect(validateSphere(sphere(-90, 91, 360))).toBe(false);
+    expect(validateSphere(sphere(-90, 90, -1))).toBe(false);
+    expect(validateSphere(sphere(-90, 90, 361))).toBe(false);
+
+    expect(validateTorus(torus(-180, 180, 360))).toBe(true);
+    expect(validateTorus(torus(-181, 180, 360))).toBe(false);
+    expect(validateTorus(torus(181, 180, 360))).toBe(false);
+    expect(validateTorus(torus(-180, -181, 360))).toBe(false);
+    expect(validateTorus(torus(-180, 181, 360))).toBe(false);
+    expect(validateTorus(torus(-180, 180, -1))).toBe(false);
+    expect(validateTorus(torus(-180, 180, 361))).toBe(false);
+  });
+
+  it('uses the inclusive zero property bound for angular spans', () => {
+    // FreeCAD's property constraint includes zero; preserve that bound.
+    expect(validateSphere(sphere(-90, 90, 0))).toBe(true);
+    expect(validateTorus(torus(-180, 180, 0))).toBe(true);
+  });
+});
+
 describe('extrusion schema', () => {
   it('keeps Reversed and Symmetric optional with false defaults', () => {
     const extrusion = (forms as any)['Part::Extrusion'];

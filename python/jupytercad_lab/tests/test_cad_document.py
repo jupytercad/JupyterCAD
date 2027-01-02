@@ -132,6 +132,42 @@ class CadDocumentEdgeTests(unittest.TestCase):
         self.assertEqual(obj["parameters"]["SecondAngle"], 0)
 
 
+class CadDocumentAngleConstraintTests(unittest.TestCase):
+    def test_sphere_angle_bounds(self):
+        document = CadDocument()
+        document.add_sphere(name="BoundarySphere")
+        self.assertEqual(document.objects, ["BoundarySphere"])
+
+        invalid_parameters = (
+            {"angle1": -91},
+            {"angle1": 91},
+            {"angle2": -91},
+            {"angle2": 91},
+            {"angle3": -1},
+            {"angle3": 361},
+        )
+        for parameters in invalid_parameters:
+            with self.subTest(parameters=parameters), self.assertRaises(ValueError):
+                CadDocument().add_sphere(**parameters)
+
+    def test_torus_angle_bounds(self):
+        document = CadDocument()
+        document.add_torus(name="BoundaryTorus")
+        self.assertEqual(document.objects, ["BoundaryTorus"])
+
+        invalid_parameters = (
+            {"angle1": -181},
+            {"angle1": 181},
+            {"angle2": -181},
+            {"angle2": 181},
+            {"angle3": -1},
+            {"angle3": 361},
+        )
+        for parameters in invalid_parameters:
+            with self.subTest(parameters=parameters), self.assertRaises(ValueError):
+                CadDocument().add_torus(**parameters)
+
+
 class CadDocumentExtrusionTests(unittest.TestCase):
     def test_generated_model_defaults_new_flags_to_false(self):
         extrusion = IExtrusion(
