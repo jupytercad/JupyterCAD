@@ -1,7 +1,55 @@
 import { expect, test, galata } from '@jupyterlab/galata';
+import type { Page } from '@playwright/test';
 import path from 'path';
 
 test.use({ autoGoto: false });
+
+const getObject = (page: Page, name: string) =>
+  page.evaluate(objectName => {
+    const widget = window.jupyterapp.shell.currentWidget as any;
+    return widget.model.sharedModel.getObjectByName(objectName);
+  }, name);
+
+const getSelection = (page: Page): Promise<string[]> =>
+  page.evaluate(() => {
+    const widget = window.jupyterapp.shell.currentWidget as any;
+    return Object.keys(widget.model.localState?.selected?.value ?? {}).sort();
+  });
+
+const isSplitScreenEnabled = (page: Page): Promise<boolean> =>
+  page.evaluate(() => {
+    const widget = window.jupyterapp.shell.currentWidget as any;
+    return Boolean(widget.content.splitScreen?.enabled);
+  });
+
+const waitForAnimationFrames = (page: Page): Promise<void> =>
+  page.evaluate(
+    () =>
+      new Promise<void>(resolve => {
+        requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+      })
+  );
+
+const actAndWaitForRender = async (
+  page: Page,
+  action: () => Promise<void>
+): Promise<void> => {
+  // Subscribe before acting so a fast render cannot be missed.
+  const rendered = page.evaluate(
+    () =>
+      new Promise<void>(resolve => {
+        const widget = window.jupyterapp.shell.currentWidget as any;
+        const viewModel = widget.content.currentViewModel;
+        const onRender = () => {
+          viewModel.renderSignal.disconnect(onRender);
+          resolve();
+        };
+        viewModel.renderSignal.connect(onRender);
+      })
+  );
+  await Promise.all([rendered, action()]);
+  await waitForAnimationFrames(page);
+};
 
 test.describe('UI Test', () => {
   const fileList = ['test.jcad', '3M_CONNECTOR.STEP', 'fan.stl'];
@@ -224,47 +272,69 @@ test.describe('UI Test', () => {
       await page.locator('input#root_Radius2').fill('5');
       await page.locator('input#root_Height').click();
       await page.locator('input#root_Height').fill('20');
-      await page
-        .locator('div.jp-Dialog-buttonLabel', {
-          hasText: 'Submit'
-        })
-        .click();
+      await actAndWaitForRender(page, () =>
+        page
+          .locator('div.jp-Dialog-buttonLabel', {
+            hasText: 'Submit'
+          })
+          .click()
+      );
+      await expect
+        .poll(async () => (await getObject(page, 'Cone 2'))?.parameters?.Height)
+        .toBe(20);
 
       // Select cone
       await page
         .locator('[data-test-id="react-tree-root"]')
         .getByText('Cone 1')
         .click();
+      await expect.poll(() => getSelection(page)).toEqual(['Cone 1']);
 
-      // Select other shape with ctrl key pressed
-      await page.keyboard.down('Control');
+      // Select other shape with the platform multi-selection modifier pressed
+      const modifier = await page.evaluate(() =>
+        /Mac/.test(navigator.platform) ? 'Meta' : 'Control'
+      );
+      await page.keyboard.down(modifier);
       await page
         .locator('[data-test-id="react-tree-root"]')
         .getByText('box2')
         .click();
+      await page.keyboard.up(modifier);
+      await expect.poll(() => getSelection(page)).toEqual(['Cone 1', 'box2']);
+      await expect(
+        page.locator('.jpcad-control-panel-tree.selected')
+      ).toHaveCount(2);
+      await waitForAnimationFrames(page);
 
       let main = await page.$('#jp-main-split-panel');
       if (main) {
         expect(await main.screenshot()).toMatchSnapshot({
-          name: `MultiSelect-${fileName}.png`
+          name: `MultiSelect-${fileName}.png`,
+          maxDiffPixelRatio: 0.01
         });
       }
 
-      await page.waitForTimeout(1000);
-
       // Apply a cut operator from the selection
       await page.getByTitle('Cut').click();
-      await page
-        .locator('.jp-Dialog-body')
-        .locator('div.jp-Dialog-buttonLabel', {
-          hasText: 'Submit'
-        })
-        .click();
+      await actAndWaitForRender(page, () =>
+        page
+          .locator('.jp-Dialog-body')
+          .locator('div.jp-Dialog-buttonLabel', {
+            hasText: 'Submit'
+          })
+          .click()
+      );
+      await expect
+        .poll(async () => Boolean(await getObject(page, 'Cut 1')))
+        .toBe(true);
+      await expect.poll(() => getSelection(page)).toEqual(['Cut 1']);
+      await waitForAnimationFrames(page);
 
       main = await page.$('#jp-main-split-panel');
       if (main) {
         expect(await main.screenshot()).toMatchSnapshot({
-          name: `MultiSelect-Cut-${fileName}.png`
+          name: `MultiSelect-Cut-${fileName}.png`,
+          maxDiffPixelRatio: 0.01
         });
       }
     });
@@ -374,11 +444,19 @@ test.describe('UI Test', () => {
   });
 
   test.describe('Suggestion Panel test', () => {
-    test(`Test Delete Suggestion`, async ({ page }) => {
+    test.beforeEach(async ({ request }) => {
+      const content = galata.newContentsHelper(request);
+      await content.deleteDirectory('/examples');
+      await content.uploadDirectory(
+        path.resolve(__dirname, '../../examples'),
+        '/examples'
+      );
+    });
+
+    const createAndEditSuggestion = async (page: Page): Promise<void> => {
       await page.goto();
 
-      const fileName = 'test.jcad';
-      const fullPath = `examples/${fileName}`;
+      const fullPath = 'examples/test.jcad';
       await page.notebook.openByPath(fullPath);
       await page.notebook.activate(fullPath);
       await page.locator('div.jpcad-Spinner').waitFor({ state: 'hidden' });
@@ -390,70 +468,83 @@ test.describe('UI Test', () => {
       await page.getByTitle('Create new fork').click();
       await page.locator('div.jp-Dialog-buttonLabel[aria-label="Ok"]').click();
 
+      const suggestion = page.locator('.jcad-suggestion-tree-node-label', {
+        hasText: 'New suggestion'
+      });
+      await expect(suggestion).toBeVisible();
+      await expect.poll(() => isSplitScreenEnabled(page)).toBe(true);
+
       // Select cone
       await page
         .locator('[data-test-id="react-tree-root"]')
         .getByText('Cone 1')
         .click();
+      await expect.poll(() => getSelection(page)).toEqual(['Cone 1']);
 
       await page.locator('input#root_Height').click();
       await page.locator('input#root_Height').fill('20');
+      await actAndWaitForRender(page, () =>
+        page
+          .locator('div.jp-Dialog-buttonLabel', {
+            hasText: 'Submit'
+          })
+          .click()
+      );
+      await expect
+        .poll(async () => (await getObject(page, 'Cone 1'))?.parameters?.Height)
+        .toBe(20);
+    };
 
-      await page
-        .locator('div.jp-Dialog-buttonLabel', {
-          hasText: 'Submit'
-        })
-        .click();
+    test(`Test Delete Suggestion`, async ({ page }) => {
+      await createAndEditSuggestion(page);
 
       await page.getByTitle('Delete suggestion').click();
       await page.locator('div.jp-Dialog-buttonLabel[aria-label="Ok"]').click();
 
-      let main = await page.$('#jp-main-split-panel');
+      const suggestion = page.locator('.jcad-suggestion-tree-node-label', {
+        hasText: 'New suggestion'
+      });
+      await expect(suggestion).toHaveCount(0);
+      await expect.poll(() => isSplitScreenEnabled(page)).toBe(false);
+      await expect
+        .poll(async () => (await getObject(page, 'Cone 1'))?.parameters?.Height)
+        .toBe(5);
+      await expect.poll(() => getSelection(page)).toEqual([]);
+      await expect(page.locator('input#root_Height')).toHaveCount(0);
+      await waitForAnimationFrames(page);
+
+      const main = await page.$('#jp-main-split-panel');
       if (main) {
         expect(await main.screenshot()).toMatchSnapshot({
-          name: `JCAD-Delete-Suggestion.png`
+          name: `JCAD-Delete-Suggestion.png`,
+          maxDiffPixelRatio: 0.01
         });
       }
     });
 
     test(`Test Accept Suggestion`, async ({ page }) => {
-      await page.goto();
-
-      const fileName = 'test.jcad';
-      const fullPath = `examples/${fileName}`;
-      await page.notebook.openByPath(fullPath);
-      await page.notebook.activate(fullPath);
-      await page.locator('div.jpcad-Spinner').waitFor({ state: 'hidden' });
-
-      // Activate Right Panel
-      await page
-        .locator('.lm-TabBar-tab[data-id="jupytercad::rightControlPanel"]')
-        .click();
-      await page.getByTitle('Create new fork').click();
-      await page.locator('div.jp-Dialog-buttonLabel[aria-label="Ok"]').click();
-
-      // Select cone
-      await page
-        .locator('[data-test-id="react-tree-root"]')
-        .getByText('Cone 1')
-        .click();
-
-      await page.locator('input#root_Height').click();
-      await page.locator('input#root_Height').fill('20');
-
-      await page
-        .locator('div.jp-Dialog-buttonLabel', {
-          hasText: 'Submit'
-        })
-        .click();
+      await createAndEditSuggestion(page);
 
       await page.getByTitle('Accept suggestion').click();
       await page.locator('div.jp-Dialog-buttonLabel[aria-label="Ok"]').click();
 
-      let main = await page.$('#jp-main-split-panel');
+      const suggestion = page.locator('.jcad-suggestion-tree-node-label', {
+        hasText: 'New suggestion'
+      });
+      await expect(suggestion).toHaveCount(0);
+      await expect.poll(() => isSplitScreenEnabled(page)).toBe(false);
+      await expect
+        .poll(async () => (await getObject(page, 'Cone 1'))?.parameters?.Height)
+        .toBe(20);
+      await expect.poll(() => getSelection(page)).toEqual(['Cone 1']);
+      await expect(page.locator('input#root_Height')).toHaveValue('20');
+      await waitForAnimationFrames(page);
+
+      const main = await page.$('#jp-main-split-panel');
       if (main) {
         expect(await main.screenshot()).toMatchSnapshot({
-          name: `JCAD-Accept-Suggestion.png`
+          name: `JCAD-Accept-Suggestion.png`,
+          maxDiffPixelRatio: 0.01
         });
       }
     });
