@@ -21,6 +21,7 @@ import { CommandRegistry } from '@lumino/commands';
 import { JupyterCadWidget } from '../widget';
 import {
   addObjectToSharedModel,
+  APPEARANCE_SCHEMA,
   DEFAULT_PLACEMENT_SCHEMA,
   executeOperator,
   MATERIAL_SCHEMA,
@@ -89,6 +90,7 @@ export function addShapeCreationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -172,6 +174,7 @@ export function addShapeCreationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -245,6 +248,7 @@ export function addShapeCreationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -319,6 +323,7 @@ export function addShapeCreationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -406,6 +411,7 @@ export function addShapeCreationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -615,6 +621,7 @@ export function addShapeOperationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -705,6 +712,7 @@ export function addShapeOperationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -771,6 +779,7 @@ export function addShapeOperationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -838,6 +847,7 @@ export function addShapeOperationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -930,6 +940,7 @@ export function addShapeOperationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -1023,6 +1034,7 @@ export function addShapeOperationCommands(options: {
                 default: '#808080'
               },
               Material: MATERIAL_SCHEMA,
+              Appearance: APPEARANCE_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }

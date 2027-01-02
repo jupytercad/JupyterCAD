@@ -38,6 +38,10 @@
       "$ref": "./material.json",
       "description": "The material of the extrusion"
     },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the extrusion"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

@@ -31,6 +31,10 @@
       "$ref": "./material.json",
       "description": "The material of the sphere"
     },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the sphere"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

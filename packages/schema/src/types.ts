@@ -1,4 +1,5 @@
 export * from './_interface/any';
+export * from './_interface/appearance';
 export * from './_interface/box';
 export * from './_interface/chamfer';
 export * from './_interface/fillet';

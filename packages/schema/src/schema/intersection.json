@@ -26,6 +26,10 @@
       "$ref": "./material.json",
       "description": "The material of the intersection"
     },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the intersection"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

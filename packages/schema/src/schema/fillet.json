@@ -40,6 +40,10 @@
       "$ref": "./material.json",
       "description": "The material of the fillet"
     },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the fillet"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }
