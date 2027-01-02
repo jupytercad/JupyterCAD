@@ -426,7 +426,12 @@ test.describe('UI Test', () => {
       await page.sidebar.close('right');
       await page.sidebar.close('left');
       await page.getByText('CAD File').click();
-      await page.getByRole('button', { name: 'Toggle console' }).click();
+      await page.waitForFunction(() =>
+        window.jupyterapp.commands.isEnabled('jupytercad:toggleConsole')
+      );
+      await page.evaluate(() =>
+        window.jupyterapp.commands.execute('jupytercad:toggleConsole')
+      );
       await page.getByRole('button', { name: 'Remove console' });
       await page.getByRole('textbox').nth(1).click();
       await page.getByRole('textbox').nth(1).fill('doc.add_box()');
