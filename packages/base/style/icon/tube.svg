@@ -1,0 +1,8 @@
+<svg width="16" height="16" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg">
+  <g class="jp-icon3" stroke="#616161" stroke-width="1.2">
+    <path fill="none" d="M3 4v8c0 1.1 2.2 2 5 2s5-.9 5-2V4" />
+    <ellipse fill="none" cx="8" cy="4" rx="5" ry="2" />
+    <ellipse fill="none" cx="8" cy="4" rx="2.5" ry="1" />
+    <path fill="none" d="M5.5 4v8c0 .5.9 1 2.5 1s2.5-.5 2.5-1V4" />
+  </g>
+</svg>

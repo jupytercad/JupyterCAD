@@ -13,6 +13,7 @@ export * from './_interface/placement';
 export * from './_interface/prism';
 export * from './_interface/sketch';
 export * from './_interface/sphere';
+export * from './_interface/tube';
 export * from './_interface/torus';
 export * from './_interface/postOperator';
 export * from './interfaces';

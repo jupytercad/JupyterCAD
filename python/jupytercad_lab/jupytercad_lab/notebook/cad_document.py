@@ -22,6 +22,7 @@ from jupytercad_core.schema import (
     IPrism,
     ISketchObject,
     ISphere,
+    ITube,
     ITorus,
     Parts,
     ShapeMetadata,
@@ -474,6 +475,47 @@ class CadDocument(CommWidget):
                 "Angle": angle,
                 "FirstAngle": first_angle,
                 "SecondAngle": second_angle,
+                "Color": color,
+                "Placement": {
+                    "Position": position,
+                    "Axis": rotation_axis,
+                    "Angle": rotation_angle,
+                },
+            },
+        }
+        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+
+    def add_tube(
+        self,
+        name: str = "",
+        outer_radius: float = 5,
+        inner_radius: float = 2,
+        height: float = 10,
+        color: str = "#808080",
+        position: list[float] = [0, 0, 0],
+        rotation_axis: list[float] = [0, 0, 1],
+        rotation_angle: float = 0,
+    ) -> CadDocument:
+        """
+        Add a hollow tube to the document.
+
+        :param name: The name that will be used for the object in the document.
+        :param outer_radius: The outer radius of the tube.
+        :param inner_radius: The inner radius of the tube (must be smaller than the outer radius).
+        :param height: The height of the tube.
+        :param color: The color of the tube in hex format (e.g., "#FF5733") or RGB float list.
+        :param position: The shape 3D position.
+        :param rotation_axis: The 3D axis used for the rotation.
+        :param rotation_angle: The shape rotation angle, in degrees.
+        :return: The document itself.
+        """
+        data = {
+            "shape": Parts.Part__Tube.value,
+            "name": name if name else self._new_name("Tube"),
+            "parameters": {
+                "OuterRadius": outer_radius,
+                "InnerRadius": inner_radius,
+                "Height": height,
                 "Color": color,
                 "Placement": {
                     "Position": position,
@@ -1072,6 +1114,7 @@ class PythonJcadObject(BaseModel):
         | IFuse
         | IPrism
         | ISphere
+        | ITube
         | ITorus
         | ISketchObject
         | IFillet
@@ -1141,6 +1184,7 @@ OBJECT_FACTORY.register_factory(Parts.Part__Box.value, IBox)
 OBJECT_FACTORY.register_factory(Parts.Part__Cone.value, ICone)
 OBJECT_FACTORY.register_factory(Parts.Part__Cut.value, ICut)
 OBJECT_FACTORY.register_factory(Parts.Part__Cylinder.value, ICylinder)
+OBJECT_FACTORY.register_factory(Parts.Part__Tube.value, ITube)
 OBJECT_FACTORY.register_factory(Parts.Part__Extrusion.value, IExtrusion)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiCommon.value, IIntersection)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiFuse.value, IFuse)

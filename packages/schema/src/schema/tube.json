@@ -1,0 +1,32 @@
+{
+  "type": "object",
+  "title": "ITube",
+  "description": "Part::Tube",
+  "required": ["OuterRadius", "InnerRadius", "Height", "Placement"],
+  "additionalProperties": false,
+  "properties": {
+    "OuterRadius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Outer radius of the tube"
+    },
+    "InnerRadius": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Inner radius of the tube (must be smaller than the outer radius)"
+    },
+    "Height": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Height of the tube"
+    },
+    "Color": {
+      "type": "string",
+      "description": "The color of the tube",
+      "default": "#808080"
+    },
+    "Placement": {
+      "$ref": "./placement.json"
+    }
+  }
+}

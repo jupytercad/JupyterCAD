@@ -18,6 +18,7 @@ import explodedIconStr from '../style/icon/exploded.svg';
 import minimizeIconStr from '../style/icon/minimize.svg';
 import prismIconStr from '../style/icon/prism.svg';
 import sphereIconStr from '../style/icon/sphere.svg';
+import tubeIconStr from '../style/icon/tube.svg';
 import torusIconStr from '../style/icon/torus.svg';
 import turntableIconStr from '../style/icon/turntable.svg';
 import unionIconStr from '../style/icon/union.svg';
@@ -86,6 +87,11 @@ export const sphereIcon = new LabIcon({
 export const cylinderIcon = new LabIcon({
   name: 'jupytercad:cylinder-icon',
   svgstr: cylinderIconStr
+});
+
+export const tubeIcon = new LabIcon({
+  name: 'jupytercad:tube-icon',
+  svgstr: tubeIconStr
 });
 
 export const torusIcon = new LabIcon({

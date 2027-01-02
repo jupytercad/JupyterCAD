@@ -124,6 +124,14 @@ export class ToolbarWidget extends ReactiveToolbar {
           })
         );
         this.addItem(
+          'New Tube',
+          new CommandToolbarButton({
+            id: CommandIDs.newTube,
+            label: '',
+            commands: options.commands
+          })
+        );
+        this.addItem(
           'New Sphere',
           new CommandToolbarButton({
             id: CommandIDs.newSphere,

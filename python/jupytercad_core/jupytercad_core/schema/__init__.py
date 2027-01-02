@@ -2,6 +2,7 @@ from .interfaces.box import IBox  # noqa
 from .interfaces.cone import ICone  # noqa
 from .interfaces.cut import ICut  # noqa
 from .interfaces.cylinder import ICylinder  # noqa
+from .interfaces.tube import ITube  # noqa
 from .interfaces.extrusion import IExtrusion  # noqa
 from .interfaces.fuse import IFuse  # noqa
 from .interfaces.intersection import IIntersection  # noqa
