@@ -151,11 +151,14 @@ const OPERATORS = {
     default: (model: IJupyterCadModel) => {
       const objects = model.getAllObject();
       const selected = model.localState?.selected?.value || {};
-      const selectedShapes = Object.keys(selected);
+      const selectedShapes = [
+        ...new Set(
+          Object.keys(selected).map((_, i) => getSelectedMeshName(selected, i))
+        )
+      ];
       const sel0 = getSelectedMeshName(selected, 0);
       const sel1 = getSelectedMeshName(selected, 1);
       const baseName = sel0 || objects[0].name || '';
-      // Keep the legacy two-shape defaults unless three or more are selected.
       const fallbackShapes = [baseName, sel1 || objects[1].name || ''];
       const shapes =
         selectedShapes.length > 2 ? selectedShapes : fallbackShapes;

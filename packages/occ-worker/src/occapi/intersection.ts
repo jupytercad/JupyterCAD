@@ -12,7 +12,7 @@ export function _Intersection(
   const oc = getOcc();
   const { Shapes, Placement } = arg;
   if (Shapes.length < 2) {
-    return;
+    throw new Error('An intersection needs at least two shapes');
   }
 
   const occShapes: OCC.TopoDS_Shape[] = [];
@@ -20,18 +20,18 @@ export function _Intersection(
   for (const name of Shapes) {
     const baseObject = content.objects.filter(obj => obj.name === name);
     if (baseObject.length === 0) {
-      return;
+      throw new Error(`Shape ${name} does not exist`);
     }
     const baseShape = baseObject[0].shape;
     if (!baseShape || !shapesFactory[baseShape]) {
-      return;
+      throw new Error(`Shape ${name} cannot be intersected`);
     }
     const base = shapesFactory[baseShape]?.(
       baseObject[0].parameters as IOperatorArg,
       content
     );
     if (!base || !base.occShape) {
-      return;
+      throw new Error(`Shape ${name} could not be built`);
     }
     occShapes.push(base.occShape);
     baseObject[0].visible = false;
@@ -45,7 +45,7 @@ export function _Intersection(
       new oc.Message_ProgressRange_1()
     );
     if (!operator.IsDone()) {
-      return;
+      throw new Error(`Intersection failed at ${Shapes[i]}`);
     }
     commonShape = operator.Shape();
   }
