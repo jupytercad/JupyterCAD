@@ -18,6 +18,7 @@ import explodedIconStr from '../style/icon/exploded.svg';
 import minimizeIconStr from '../style/icon/minimize.svg';
 import sphereIconStr from '../style/icon/sphere.svg';
 import torusIconStr from '../style/icon/torus.svg';
+import turntableIconStr from '../style/icon/turntable.svg';
 import unionIconStr from '../style/icon/union.svg';
 import wedgeIconStr from '../style/icon/wedge.svg';
 import clippingIconStr from '../style/icon/clipPlane.svg';
@@ -90,6 +91,11 @@ export const torusIcon = new LabIcon({
 export const wedgeIcon = new LabIcon({
   name: 'jupytercad:wedge-icon',
   svgstr: wedgeIconStr
+});
+
+export const turntableIcon = new LabIcon({
+  name: 'jupytercad:turntable-icon',
+  svgstr: turntableIconStr
 });
 
 export const cutIcon = new LabIcon({

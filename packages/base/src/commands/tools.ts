@@ -146,6 +146,8 @@ export const PARTS = {
         Radius: 1,
         Height: 1,
         Angle: 360,
+        FirstAngle: 0,
+        SecondAngle: 0,
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
