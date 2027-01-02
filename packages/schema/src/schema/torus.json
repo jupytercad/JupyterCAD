@@ -32,6 +32,14 @@
       "description": "The color of the torus",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the torus"
+    },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the torus"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

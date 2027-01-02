@@ -1,4 +1,4 @@
-import { IParsedShape } from '@jupytercad/schema';
+import { Appearance, IParsedShape, Material } from '@jupytercad/schema';
 import * as THREE from 'three';
 import {
   acceleratedRaycast,
@@ -40,6 +40,39 @@ export const BOUNDING_BOX_COLOR = new THREE.Color(
 export const SPLITVIEW_BACKGROUND_COLOR = new THREE.Color(
   getCSSVariableColor(SPLITVIEW_BACKGROUND_COLOR_CSS)
 );
+
+export const APPEARANCES: {
+  [key in Exclude<Appearance, 'From material'>]: {
+    metalness: number;
+    roughness: number;
+    envMapIntensity: number;
+  };
+} = {
+  Default: { metalness: 0, roughness: 0.5, envMapIntensity: 0 },
+  Satin: { metalness: 0, roughness: 0.35, envMapIntensity: 0.15 },
+  Plastic: { metalness: 0, roughness: 0.2, envMapIntensity: 0.3 },
+  Metalized: { metalness: 1, roughness: 0.25, envMapIntensity: 1 }
+};
+
+export const APPEARANCE_OPTIONS = [
+  'From material',
+  ...Object.keys(APPEARANCES)
+];
+
+export const MATERIALS: { [key in Material]: keyof typeof APPEARANCES } = {
+  Default: 'Default',
+  Steel: 'Metalized',
+  Aluminum: 'Metalized',
+  Copper: 'Metalized',
+  Iron: 'Metalized',
+  Wood: 'Satin',
+  Glass: 'Plastic',
+  Concrete: 'Default',
+  ABS: 'Plastic',
+  PLA: 'Plastic',
+  PET: 'Plastic',
+  PVC: 'Plastic'
+};
 
 export type BasicMesh = THREE.Mesh<
   THREE.BufferGeometry,
@@ -233,8 +266,9 @@ export function buildShape(options: {
     wireframe: isWireframe,
     flatShading: false,
     clippingPlanes,
-    metalness: 0.5,
-    roughness: 0.5
+    ...(APPEARANCES[jcObject.parameters?.Appearance] ??
+      APPEARANCES[MATERIALS[jcObject.parameters?.Material] ?? 'Default']),
+    envMapRotation: new THREE.Euler(Math.PI / 2, 0, 0)
   });
 
   const geometry = new THREE.BufferGeometry();
@@ -255,6 +289,7 @@ export function buildShape(options: {
   meshGroup.visible = visible;
   meshGroup.userData = {
     jcObject,
+    hasFaces: faceList.length > 0,
     type: 'shape'
   };
 

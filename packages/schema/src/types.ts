@@ -1,4 +1,5 @@
 export * from './_interface/any';
+export * from './_interface/appearance';
 export * from './_interface/box';
 export * from './_interface/chamfer';
 export * from './_interface/fillet';
@@ -9,6 +10,7 @@ export * from './_interface/extrusion';
 export * from './_interface/fuse';
 export * from './_interface/intersection';
 export * from './_interface/jcad';
+export * from './_interface/material';
 export * from './_interface/placement';
 export * from './_interface/sketch';
 export * from './_interface/sphere';

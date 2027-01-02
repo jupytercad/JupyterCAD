@@ -27,6 +27,14 @@
       "description": "The color of the sphere",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the sphere"
+    },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the sphere"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

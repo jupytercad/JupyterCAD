@@ -11,14 +11,15 @@ import {
 } from '@jupytercad/schema';
 import { IObservableMap, ObservableMap } from '@jupyterlab/observables';
 import { User } from '@jupyterlab/services';
+import { ContextMenuSvg, MenuSvg } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
 import { JSONValue } from '@lumino/coreutils';
-import { ContextMenu } from '@lumino/widgets';
 import * as Color from 'd3-color';
 import * as React from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { ViewHelper } from 'three/examples/jsm/helpers/ViewHelper';
@@ -38,6 +39,7 @@ import {
 } from './collaboratorpointers';
 import { FollowIndicator } from './followindicator';
 import {
+  APPEARANCE_OPTIONS,
   BasicMesh,
   DEFAULT_EDGE_COLOR,
   DEFAULT_EDGE_COLOR_CSS,
@@ -46,6 +48,7 @@ import {
   DEFAULT_MESH_COLOR_CSS,
   IPickedResult,
   IPointer,
+  MATERIALS,
   SELECTED_LINEWIDTH,
   BOUNDING_BOX_COLOR,
   BOUNDING_BOX_COLOR_CSS,
@@ -266,11 +269,50 @@ export class MainView extends React.Component<IProps, IStates> {
         return !!this._pointer3D && !!this._model.annotationModel;
       }
     });
-    this._contextMenu = new ContextMenu({ commands });
+    const parameters: IDict<string[]> = {
+      Material: Object.keys(MATERIALS),
+      Appearance: APPEARANCE_OPTIONS
+    };
+    commands.addCommand('set-parameter', {
+      describedBy: {
+        args: {
+          type: 'object',
+          required: ['parameter', 'value'],
+          properties: {
+            parameter: { type: 'string', enum: Object.keys(parameters) },
+            value: { type: 'string' }
+          }
+        }
+      },
+      execute: async args => {
+        await this._mainViewModel.maybeUpdateObjectParameters(
+          this._contextMenuTarget,
+          { [args.parameter as string]: args.value }
+        );
+      },
+      label: args => args.value as string,
+      isToggled: args => {
+        const parameter = args.parameter as string;
+        const object = this._model.sharedModel.getObjectByName(
+          this._contextMenuTarget
+        );
+        const value = object?.parameters?.[parameter];
+        return (value ?? parameters[parameter][0]) === args.value;
+      }
+    });
+    this._contextMenu = new ContextMenuSvg({ commands });
     this._contextMenu.addItem({
       command: 'add-annotation',
       selector: 'canvas',
       rank: 1
+    });
+    this._parameterMenus = Object.keys(parameters).map(parameter => {
+      const menu = new MenuSvg({ commands });
+      menu.title.label = parameter;
+      for (const value of parameters[parameter]) {
+        menu.addItem({ command: 'set-parameter', args: { parameter, value } });
+      }
+      return menu;
     });
   };
 
@@ -388,7 +430,7 @@ export class MainView extends React.Component<IProps, IStates> {
           if (this._mouseDrag.button === 0) {
             this._onClick(e);
           } else if (this._mouseDrag.button === 2) {
-            this._contextMenu.open(e);
+            this._openContextMenu(e);
           }
         }
       });
@@ -824,6 +866,37 @@ export class MainView extends React.Component<IProps, IStates> {
     }
   }
 
+  private _openContextMenu(e: MouseEvent) {
+    const group = this._pointer3D?.parent.parent;
+    const onSolid = this._pointer3D?.mesh.visible && group?.userData.hasFaces;
+    this._contextMenuTarget = onSolid ? group.userData.jcObject.name : '';
+
+    const menus =
+      onSolid && this._model.sharedModel.editable ? this._parameterMenus : [];
+    const items = menus.map(submenu =>
+      this._contextMenu.addItem({
+        type: 'submenu',
+        submenu,
+        selector: 'canvas',
+        rank: 2
+      })
+    );
+    this._contextMenu.open(e);
+    items.forEach(item => item.dispose());
+  }
+
+  private _getReflections(): THREE.Texture {
+    if (!this._reflections) {
+      const generator = new THREE.PMREMGenerator(this._renderer);
+      this._reflections = generator.fromScene(
+        new RoomEnvironment(),
+        0.04
+      ).texture;
+      generator.dispose();
+    }
+    return this._reflections;
+  }
+
   private _pick(): IPickedResult | null {
     if (this._meshGroup === null || !this._meshGroup.children) {
       return null;
@@ -983,6 +1056,10 @@ export class MainView extends React.Component<IProps, IStates> {
         const { meshGroup, mainMesh, edgesMeshes } = output;
         if (meshGroup.userData.jcObject.visible) {
           this._boundingGroup.expandByObject(meshGroup);
+        }
+
+        if (mainMesh.material.envMapIntensity) {
+          mainMesh.material.envMap = this._getReflections();
         }
 
         // Save original color for the main mesh
@@ -2357,6 +2434,7 @@ export class MainView extends React.Component<IProps, IStates> {
   // TODO Make this a shared property
   private _explodedView: ExplodedView = { enabled: false, factor: 0 };
   private _explodedViewLinesHelperGroup: THREE.Group | null = null; // The list of line helpers for the exploded view
+  private _reflections: THREE.Texture | null = null; // What plastic and metal reflect
   private _clipSettings: ClipSettings = { enabled: false, showClipPlane: true };
   private _clippingPlaneMeshControl: BasicMesh; // Plane mesh using for controlling the clip plane in the UI
   private _clippingPlaneMesh: THREE.Mesh | null = null; // Plane mesh used for "filling the gaps"
@@ -2389,7 +2467,9 @@ export class MainView extends React.Component<IProps, IStates> {
   private _viewHelper: ViewHelper;
   private _viewHelperDiv: HTMLDivElement | null = null;
   private _collaboratorPointers: IDict<IPointer>;
-  private _contextMenu: ContextMenu;
+  private _contextMenu: ContextMenuSvg;
+  private _contextMenuTarget = '';
+  private _parameterMenus: MenuSvg[] = [];
   private _newAnnotation: string;
   private _loadingTimeout: ReturnType<typeof setTimeout> | null;
   private _sliderPos = 0;

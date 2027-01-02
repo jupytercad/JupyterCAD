@@ -39,6 +39,14 @@
       "description": "The color of the cylinder",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the cylinder"
+    },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the cylinder"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

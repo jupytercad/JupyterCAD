@@ -25,6 +25,14 @@
       "description": "The color of the box",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the box"
+    },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the box"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

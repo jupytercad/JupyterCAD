@@ -1,0 +1,18 @@
+{
+  "type": "string",
+  "enum": [
+    "Default",
+    "Steel",
+    "Aluminum",
+    "Copper",
+    "Iron",
+    "Wood",
+    "Glass",
+    "Concrete",
+    "ABS",
+    "PLA",
+    "PET",
+    "PVC"
+  ],
+  "default": "Default"
+}

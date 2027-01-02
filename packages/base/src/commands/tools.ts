@@ -10,6 +10,7 @@ import { JupyterFrontEnd } from '@jupyterlab/application';
 import { showErrorMessage } from '@jupyterlab/apputils';
 import { v4 as uuid } from 'uuid';
 
+import { APPEARANCE_OPTIONS, MATERIALS } from '../3dview/helpers';
 import { MainViewModel } from '../3dview/mainviewmodel';
 import { JupyterCadWidget } from '../widget';
 
@@ -37,6 +38,20 @@ export const DEFAULT_PLACEMENT_SCHEMA = {
       default: 0
     }
   }
+};
+
+export const MATERIAL_SCHEMA = {
+  type: 'string',
+  enum: Object.keys(MATERIALS),
+  description: 'What the object is made of',
+  default: 'Default'
+};
+
+export const APPEARANCE_SCHEMA = {
+  type: 'string',
+  enum: APPEARANCE_OPTIONS,
+  description: 'How the object looks',
+  default: 'From material'
 };
 
 /**

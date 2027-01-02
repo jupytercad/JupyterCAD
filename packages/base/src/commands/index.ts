@@ -92,6 +92,8 @@ const OPERATORS = {
         Tool: sel1 || objects[1].name || '',
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Material: baseModel?.parameters?.Material || 'Default',
+        Appearance: baseModel?.parameters?.Appearance || 'From material',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -114,6 +116,8 @@ const OPERATORS = {
         LengthRev: 0,
         Solid: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Material: baseModel?.parameters?.Material || 'Default',
+        Appearance: baseModel?.parameters?.Appearance || 'From material',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -140,6 +144,8 @@ const OPERATORS = {
         Shapes: baseShapes,
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Material: baseModel?.parameters?.Material || 'Default',
+        Appearance: baseModel?.parameters?.Appearance || 'From material',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -160,6 +166,8 @@ const OPERATORS = {
         Shapes: [baseName, sel1 || objects[1].name || ''],
         Refine: false,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Material: baseModel?.parameters?.Material || 'Default',
+        Appearance: baseModel?.parameters?.Appearance || 'From material',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -179,6 +187,8 @@ const OPERATORS = {
         Edge: selectedEdges?.edgeIndices || [],
         Dist: 0.2,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Material: baseModel?.parameters?.Material || 'Default',
+        Appearance: baseModel?.parameters?.Appearance || 'From material',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }
@@ -198,6 +208,8 @@ const OPERATORS = {
         Edge: sel?.edgeIndices || [],
         Radius: 0.2,
         Color: baseModel?.parameters?.Color || DEFAULT_MESH_COLOR,
+        Material: baseModel?.parameters?.Material || 'Default',
+        Appearance: baseModel?.parameters?.Appearance || 'From material',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
       };
     }

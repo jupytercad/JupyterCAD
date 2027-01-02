@@ -36,6 +36,14 @@
       "description": "The color of the fillet",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the fillet"
+    },
+    "Appearance": {
+      "$ref": "./appearance.json",
+      "description": "The look of the fillet"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }
