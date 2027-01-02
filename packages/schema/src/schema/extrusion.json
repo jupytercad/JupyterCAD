@@ -12,22 +12,32 @@
     },
     "Dir": {
       "type": "array",
-      "description": "Direction of extrusion",
+      "description": "Direction of extrusion (normalized; its magnitude is used when both lengths are zero)",
       "items": {
         "type": "number"
       }
     },
     "LengthFwd": {
       "type": "number",
-      "description": "Length of extrusion along the direction"
+      "description": "Length of extrusion along the direction; if both lengths are zero, the magnitude of Dir is used"
     },
     "LengthRev": {
       "type": "number",
-      "description": "Length of extrusion against the direction"
+      "description": "Length of additional extrusion against the direction; ignored when Symmetric is true"
     },
     "Solid": {
       "type": "boolean",
-      "description": "If true, creating a solid"
+      "description": "If true, extruding a wire yields a solid; otherwise a shell"
+    },
+    "Reversed": {
+      "type": "boolean",
+      "default": false,
+      "description": "Swap the direction of extrusion"
+    },
+    "Symmetric": {
+      "type": "boolean",
+      "default": false,
+      "description": "Extrude in both directions to a total of LengthFwd; LengthRev is ignored"
     },
     "Color": {
       "type": "string",
