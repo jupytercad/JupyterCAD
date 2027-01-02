@@ -1,0 +1,58 @@
+{
+  "type": "object",
+  "title": "IEllipsoid",
+  "description": "Part::Ellipsoid",
+  "required": [
+    "Radius1",
+    "Radius2",
+    "Radius3",
+    "Angle1",
+    "Angle2",
+    "Angle3",
+    "Placement"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "Radius1": {
+      "type": "number",
+      "minimum": 1e-7,
+      "description": "Radius of the ellipsoid along its local Z axis"
+    },
+    "Radius2": {
+      "type": "number",
+      "minimum": 1e-7,
+      "description": "Radius of the ellipsoid along its local X axis"
+    },
+    "Radius3": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Radius of the ellipsoid along its local Y axis; 0 uses Radius2 for compatibility with legacy FreeCAD files"
+    },
+    "Angle1": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90,
+      "description": "Start latitude of the ellipsoid in degrees (-90 = bottom pole)"
+    },
+    "Angle2": {
+      "type": "number",
+      "minimum": -90,
+      "maximum": 90,
+      "description": "End latitude of the ellipsoid in degrees (90 = top pole); must be greater than Angle1"
+    },
+    "Angle3": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "maximum": 360,
+      "description": "Azimuthal span around the local Z axis in degrees (360 = full ellipsoid)"
+    },
+    "Color": {
+      "type": "string",
+      "description": "The color of the ellipsoid",
+      "default": "#808080"
+    },
+    "Placement": {
+      "$ref": "./placement.json"
+    }
+  }
+}

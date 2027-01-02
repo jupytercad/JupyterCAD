@@ -124,6 +124,14 @@ export class ToolbarWidget extends ReactiveToolbar {
           })
         );
         this.addItem(
+          'New Ellipsoid',
+          new CommandToolbarButton({
+            id: CommandIDs.newEllipsoid,
+            label: '',
+            commands: options.commands
+          })
+        );
+        this.addItem(
           'New Cone',
           new CommandToolbarButton({
             id: CommandIDs.newCone,

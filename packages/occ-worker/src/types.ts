@@ -6,6 +6,7 @@ import {
   ICone,
   ICut,
   ICylinder,
+  IEllipsoid,
   IExtrusion,
   IFillet,
   IFuse,
@@ -66,6 +67,7 @@ export type IAllOperatorFunc =
   | IOperatorFunc<IBox>
   | IOperatorFunc<ICylinder>
   | IOperatorFunc<ISphere>
+  | IOperatorFunc<IEllipsoid>
   | IOperatorFunc<ICone>
   | IOperatorFunc<ITorus>
   | IOperatorFunc<ICut>
@@ -81,6 +83,7 @@ export type IOperatorArg = IAny &
   IBox &
   ICylinder &
   ISphere &
+  IEllipsoid &
   ICone &
   ITorus &
   ICut &

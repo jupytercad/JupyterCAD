@@ -41,6 +41,7 @@
         "Part::Box",
         "Part::Cylinder",
         "Part::Sphere",
+        "Part::Ellipsoid",
         "Part::Cone",
         "Part::Torus",
         "Part::Cut",

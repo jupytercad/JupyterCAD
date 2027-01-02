@@ -15,6 +15,7 @@ from jupytercad_core.schema import (
     ICone,
     ICut,
     ICylinder,
+    IEllipsoid,
     IExtrusion,
     IFillet,
     IFuse,
@@ -527,6 +528,56 @@ class CadDocument(CommWidget):
         }
         return self.add_object(OBJECT_FACTORY.create_object(data, self))
 
+    def add_ellipsoid(
+        self,
+        name: str = "",
+        radius1: float = 2,
+        radius2: float = 4,
+        radius3: float = 4,
+        angle1: float = -90,
+        angle2: float = 90,
+        angle3: float = 360,
+        color: str = "#808080",
+        position: list[float] = [0, 0, 0],
+        rotation_axis: list[float] = [0, 0, 1],
+        rotation_angle: float = 0,
+    ) -> CadDocument:
+        """
+        Add an ellipsoid to the document.
+
+        :param name: The name that will be used for the object in the document.
+        :param radius1: The radius along the local Z axis.
+        :param radius2: The radius along the local X axis.
+        :param radius3: The radius along the local Y axis. Set to 0 to use radius2, as in legacy FreeCAD files.
+        :param angle1: The start latitude in degrees (-90 = bottom pole).
+        :param angle2: The end latitude in degrees (90 = top pole); must be greater than angle1.
+        :param angle3: The azimuthal span around the local Z axis in degrees (360 = full ellipsoid).
+        :param color: The color of the ellipsoid in hex format (e.g., "#FF5733") or RGB float list.
+        :param position: The shape 3D position.
+        :param rotation_axis: The 3D axis used for the rotation.
+        :param rotation_angle: The shape rotation angle, in degrees.
+        :return: The document itself.
+        """
+        data = {
+            "shape": Parts.Part__Ellipsoid.value,
+            "name": name if name else self._new_name("Ellipsoid"),
+            "parameters": {
+                "Radius1": radius1,
+                "Radius2": radius2,
+                "Radius3": radius3,
+                "Angle1": angle1,
+                "Angle2": angle2,
+                "Angle3": angle3,
+                "Color": color,
+                "Placement": {
+                    "Position": position,
+                    "Axis": rotation_axis,
+                    "Angle": rotation_angle,
+                },
+            },
+        }
+        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+
     def add_torus(
         self,
         name: str = "",
@@ -1013,6 +1064,7 @@ class PythonJcadObject(BaseModel):
         | ICone
         | ICut
         | ICylinder
+        | IEllipsoid
         | IExtrusion
         | IIntersection
         | IFuse
@@ -1086,6 +1138,7 @@ OBJECT_FACTORY.register_factory(Parts.Part__Box.value, IBox)
 OBJECT_FACTORY.register_factory(Parts.Part__Cone.value, ICone)
 OBJECT_FACTORY.register_factory(Parts.Part__Cut.value, ICut)
 OBJECT_FACTORY.register_factory(Parts.Part__Cylinder.value, ICylinder)
+OBJECT_FACTORY.register_factory(Parts.Part__Ellipsoid.value, IEllipsoid)
 OBJECT_FACTORY.register_factory(Parts.Part__Extrusion.value, IExtrusion)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiCommon.value, IIntersection)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiFuse.value, IFuse)

@@ -5,6 +5,7 @@ export * from './_interface/fillet';
 export * from './_interface/cone';
 export * from './_interface/cut';
 export * from './_interface/cylinder';
+export * from './_interface/ellipsoid';
 export * from './_interface/extrusion';
 export * from './_interface/fuse';
 export * from './_interface/intersection';

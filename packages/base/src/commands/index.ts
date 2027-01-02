@@ -31,6 +31,7 @@ import {
   coneIcon,
   cutIcon,
   cylinderIcon,
+  ellipsoidIcon,
   explodedViewIcon,
   extrusionIcon,
   filletIcon,
@@ -504,6 +505,18 @@ export function addCommands(
     icon: sphereIcon,
     describedBy: { args: { type: 'object', properties: {} } },
     execute: Private.createPart('sphere', tracker, commands)
+  });
+
+  commands.addCommand(CommandIDs.newEllipsoid, {
+    label: trans.__('New Ellipsoid'),
+    isEnabled: () => {
+      return tracker.currentWidget
+        ? tracker.currentWidget.model.sharedModel.editable
+        : false;
+    },
+    icon: ellipsoidIcon,
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: Private.createPart('ellipsoid', tracker, commands)
   });
 
   commands.addCommand(CommandIDs.newCone, {
@@ -1029,6 +1042,7 @@ export namespace CommandIDs {
   export const newBox = 'jupytercad:newBox';
   export const newCylinder = 'jupytercad:newCylinder';
   export const newSphere = 'jupytercad:newSphere';
+  export const newEllipsoid = 'jupytercad:newEllipsoid';
   export const newCone = 'jupytercad:newCone';
   export const newTorus = 'jupytercad:newTorus';
 

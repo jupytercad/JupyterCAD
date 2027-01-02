@@ -15,6 +15,7 @@ mainBuild:
     - symbol: BRepBuilderAPI_Command
     - symbol: BRepBuilderAPI_Copy
     - symbol: BRepBuilderAPI_FaceError
+    - symbol: BRepBuilderAPI_GTransform
     - symbol: BRepBuilderAPI_MakeEdge
     - symbol: BRepBuilderAPI_MakeFace
     - symbol: BRepBuilderAPI_MakeShape
@@ -50,6 +51,7 @@ mainBuild:
     - symbol: gp_Ax2
     - symbol: gp_Circ
     - symbol: gp_Dir
+    - symbol: gp_GTrsf
     - symbol: gp_Lin
     - symbol: gp_Mat
     - symbol: gp_Pln

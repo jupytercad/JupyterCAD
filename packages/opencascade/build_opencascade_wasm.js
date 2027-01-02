@@ -87,6 +87,30 @@ async function download_prebuilt() {
   rmSync(tarballFile);
 }
 
+function checkPrebuiltBindings() {
+  const buildConfig = yaml.load(readFileSync(BUILD_FILE_NAME, 'utf8'));
+  const declarations = readFileSync(
+    path.join(OPEN_CASCADE_DIR, 'jupytercad.opencascade.d.ts'),
+    'utf8'
+  );
+  const missing = buildConfig.mainBuild.bindings
+    .map(binding => binding.symbol)
+    .filter(
+      symbol =>
+        !new RegExp(
+          `export declare (class|enum|type|interface|function|const) ${symbol}\\b`
+        ).test(declarations)
+    );
+
+  if (missing.length > 0) {
+    throw new Error(
+      `The prebuilt OpenCascade package is missing: ${missing.join(
+        ', '
+      )}. Rebuild without NO_OCC_BUILD.`
+    );
+  }
+}
+
 /**
  * Add new symbols to the config file, filter duplications
  * and sort symbol name
@@ -111,7 +135,7 @@ function updateBuildConfig(newSymbol) {
   writeFileSync(BUILD_FILE_NAME, yaml.dump(buildConfig, { quotingType: '"' }));
 }
 
-if (require.main === module) {
+async function main() {
   if (!existsSync(OPEN_CASCADE_DIR)) {
     mkdirSync(OPEN_CASCADE_DIR);
   }
@@ -124,11 +148,19 @@ if (require.main === module) {
 
   if (newSymbol.length > 0 || checkNeedsRebuild()) {
     if (NO_BUILD) {
-      download_prebuilt();
+      await download_prebuilt();
+      checkPrebuiltBindings();
     } else {
       updateBuildConfig(newSymbol);
       build();
     }
     writeFileSync(VERSION_FILE_PATH, computeHash(BUILD_FILE_NAME));
   }
+}
+
+if (require.main === module) {
+  main().catch(error => {
+    console.error(error);
+    process.exitCode = 1;
+  });
 }

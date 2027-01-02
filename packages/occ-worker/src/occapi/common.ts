@@ -56,6 +56,7 @@ const _ShapesFactory: {
   'Part::Box': undefined,
   'Part::Cylinder': undefined,
   'Part::Sphere': undefined,
+  'Part::Ellipsoid': undefined,
   'Part::Cone': undefined,
   'Part::Torus': undefined,
   'Part::Cut': undefined,
