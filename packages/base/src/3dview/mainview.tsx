@@ -139,7 +139,7 @@ export class MainView extends React.Component<IProps, IStates> {
       explodedViewEnabled: false,
       explodedViewFactor: 0,
       turntableEnabled: viewSettings.turntable === true,
-      turntableSpeed: (viewSettings.turntableSpeed as number | undefined) ?? 2,
+      turntableSpeed: 2,
       rotationSnapValue: 10,
       translationSnapValue: 1,
       transformMode: 'translate'
@@ -364,8 +364,6 @@ export class MainView extends React.Component<IProps, IStates> {
         this._camera,
         this._renderer.domElement
       );
-      this._controls.autoRotate =
-        this._mainViewModel.viewSettings.turntable === true;
       this._controls.autoRotateSpeed = this.state.turntableSpeed;
 
       this._controls.target.set(
@@ -1788,25 +1786,7 @@ export class MainView extends React.Component<IProps, IStates> {
       const turntableEnabled = change.newValue as boolean | undefined;
 
       if (turntableEnabled !== undefined) {
-        this.setState(
-          old => ({ ...old, turntableEnabled }),
-          () => {
-            if (this._controls) {
-              this._updateTurntable();
-            }
-          }
-        );
-      }
-    }
-
-    if (change.key === 'turntableSpeed') {
-      const turntableSpeed = change.newValue as number | undefined;
-
-      if (turntableSpeed !== undefined) {
-        this.setState(old => ({ ...old, turntableSpeed }));
-        if (this._controls) {
-          this._controls.autoRotateSpeed = turntableSpeed;
-        }
+        this.setState(old => ({ ...old, turntableEnabled }));
       }
     }
   }
@@ -2134,7 +2114,8 @@ export class MainView extends React.Component<IProps, IStates> {
     event: React.ChangeEvent<HTMLInputElement>
   ) => {
     const newValue = parseFloat(event.target.value);
-    this._mainViewModel.setViewSetting('turntableSpeed', newValue);
+    this.setState({ turntableSpeed: newValue });
+    this._controls.autoRotateSpeed = newValue;
   };
 
   render(): JSX.Element {

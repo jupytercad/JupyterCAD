@@ -40,12 +40,6 @@ test('Should toggle turntable auto-rotation and adjust its speed', async ({
 
   await speed.fill('4');
   await expect(speed).toHaveValue('4');
-  expect(
-    await page.evaluate(() => {
-      const widget = window.jupyterapp.shell.currentWidget as any;
-      return widget.content.currentViewModel.viewSettings.turntableSpeed;
-    })
-  ).toBe(4);
 
   await page.waitForTimeout(350);
   const firstPosition = await readCameraPosition();

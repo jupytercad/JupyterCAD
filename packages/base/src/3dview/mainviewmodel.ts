@@ -80,10 +80,6 @@ export class MainViewModel implements IDisposable {
     return settings;
   }
 
-  setViewSetting(key: string, value: JSONValue): void {
-    this._viewSetting.set(key, value);
-  }
-
   dispose(): void {
     if (this._isDisposed) {
       return;
