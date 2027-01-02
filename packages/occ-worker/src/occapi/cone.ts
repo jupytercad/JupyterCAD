@@ -16,7 +16,7 @@ export function _Cone(
     Radius2 < 0 ||
     (Radius1 === 0 && Radius2 === 0)
   ) {
-    return;
+    throw new Error('Cone radii must not be negative and cannot both be 0');
   }
 
   const oc = getOcc();

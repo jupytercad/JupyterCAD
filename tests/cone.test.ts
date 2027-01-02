@@ -91,7 +91,7 @@ describe('cone worker', () => {
       { Radius2: Number.POSITIVE_INFINITY }
     ];
     for (const parameters of invalidParameters) {
-      expect(cone(parameters)).toBeUndefined();
+      expect(() => cone(parameters)).toThrow();
     }
   });
 });
