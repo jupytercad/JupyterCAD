@@ -14,7 +14,7 @@ module.exports = {
   retries: 1,
   use: {
     ...baseConfig.use,
-    trace: 'off',
+    trace: 'retain-on-failure',
 
   },
   expect: {
