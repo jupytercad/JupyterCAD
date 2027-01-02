@@ -3,6 +3,7 @@ import {
   IAnnotation,
   IDict,
   IDisplayShape,
+  IJCadObject,
   IJupyterCadClientState,
   IJupyterCadModel,
   IPostOperatorInput,
@@ -11,14 +12,15 @@ import {
 } from '@jupytercad/schema';
 import { IObservableMap, ObservableMap } from '@jupyterlab/observables';
 import { User } from '@jupyterlab/services';
+import { ContextMenuSvg } from '@jupyterlab/ui-components';
 import { CommandRegistry } from '@lumino/commands';
 import { JSONValue } from '@lumino/coreutils';
-import { ContextMenu } from '@lumino/widgets';
 import * as Color from 'd3-color';
 import * as React from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls';
 import { TransformControls } from 'three/examples/jsm/controls/TransformControls.js';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { GLTFExporter } from 'three/examples/jsm/exporters/GLTFExporter.js';
 import { STLLoader } from 'three/examples/jsm/loaders/STLLoader';
 import { ViewHelper } from 'three/examples/jsm/helpers/ViewHelper';
@@ -46,6 +48,7 @@ import {
   DEFAULT_MESH_COLOR_CSS,
   IPickedResult,
   IPointer,
+  MATERIALS,
   SELECTED_LINEWIDTH,
   BOUNDING_BOX_COLOR,
   BOUNDING_BOX_COLOR_CSS,
@@ -266,12 +269,45 @@ export class MainView extends React.Component<IProps, IStates> {
         return !!this._pointer3D && !!this._model.annotationModel;
       }
     });
-    this._contextMenu = new ContextMenu({ commands });
+    commands.addCommand('set-material', {
+      describedBy: {
+        args: {
+          type: 'object',
+          required: ['material'],
+          properties: {
+            material: { type: 'string', enum: Object.keys(MATERIALS) }
+          }
+        }
+      },
+      execute: async args => {
+        const object = this._getPointedSolid();
+        if (object) {
+          await this._mainViewModel.maybeUpdateObjectParameters(object.name, {
+            Material: args.material
+          });
+        }
+      },
+      label: args => `Material: ${args.material}`,
+      isToggled: args =>
+        (this._getPointedSolid()?.parameters?.Material ?? 'Matte') ===
+        args.material,
+      isVisible: () =>
+        this._model.sharedModel.editable && !!this._getPointedSolid()
+    });
+    this._contextMenu = new ContextMenuSvg({ commands });
     this._contextMenu.addItem({
       command: 'add-annotation',
       selector: 'canvas',
       rank: 1
     });
+    for (const material of Object.keys(MATERIALS)) {
+      this._contextMenu.addItem({
+        command: 'set-material',
+        args: { material },
+        selector: 'canvas',
+        rank: 2
+      });
+    }
   };
 
   sceneSetup = (): void => {
@@ -824,6 +860,27 @@ export class MainView extends React.Component<IProps, IStates> {
     }
   }
 
+  private _getPointedSolid(): IJCadObject | undefined {
+    const group = this._pointer3D?.parent.parent;
+    if (this._pointer3D?.mesh.visible && group?.userData.hasFaces) {
+      return this._model.sharedModel.getObjectByName(
+        group.userData.jcObject.name
+      );
+    }
+  }
+
+  private _getReflections(): THREE.Texture {
+    if (!this._reflections) {
+      const generator = new THREE.PMREMGenerator(this._renderer);
+      this._reflections = generator.fromScene(
+        new RoomEnvironment(),
+        0.04
+      ).texture;
+      generator.dispose();
+    }
+    return this._reflections;
+  }
+
   private _pick(): IPickedResult | null {
     if (this._meshGroup === null || !this._meshGroup.children) {
       return null;
@@ -983,6 +1040,10 @@ export class MainView extends React.Component<IProps, IStates> {
         const { meshGroup, mainMesh, edgesMeshes } = output;
         if (meshGroup.userData.jcObject.visible) {
           this._boundingGroup.expandByObject(meshGroup);
+        }
+
+        if (mainMesh.material.envMapIntensity) {
+          mainMesh.material.envMap = this._getReflections();
         }
 
         // Save original color for the main mesh
@@ -2357,6 +2418,7 @@ export class MainView extends React.Component<IProps, IStates> {
   // TODO Make this a shared property
   private _explodedView: ExplodedView = { enabled: false, factor: 0 };
   private _explodedViewLinesHelperGroup: THREE.Group | null = null; // The list of line helpers for the exploded view
+  private _reflections: THREE.Texture | null = null; // What plastic and metal reflect
   private _clipSettings: ClipSettings = { enabled: false, showClipPlane: true };
   private _clippingPlaneMeshControl: BasicMesh; // Plane mesh using for controlling the clip plane in the UI
   private _clippingPlaneMesh: THREE.Mesh | null = null; // Plane mesh used for "filling the gaps"
@@ -2389,7 +2451,7 @@ export class MainView extends React.Component<IProps, IStates> {
   private _viewHelper: ViewHelper;
   private _viewHelperDiv: HTMLDivElement | null = null;
   private _collaboratorPointers: IDict<IPointer>;
-  private _contextMenu: ContextMenu;
+  private _contextMenu: ContextMenuSvg;
   private _newAnnotation: string;
   private _loadingTimeout: ReturnType<typeof setTimeout> | null;
   private _sliderPos = 0;

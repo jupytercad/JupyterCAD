@@ -6,6 +6,7 @@ from .interfaces.extrusion import IExtrusion  # noqa
 from .interfaces.fuse import IFuse  # noqa
 from .interfaces.intersection import IIntersection  # noqa
 from .interfaces.jcad import Parts, ShapeMetadata  # noqa
+from .interfaces.material import Model as Material  # noqa
 from .interfaces.sphere import ISphere  # noqa
 from .interfaces.torus import ITorus  # noqa
 from .interfaces.chamfer import IChamfer  # noqa

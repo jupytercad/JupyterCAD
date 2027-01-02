@@ -22,6 +22,10 @@
       "description": "The color of the fused object",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the fused object"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

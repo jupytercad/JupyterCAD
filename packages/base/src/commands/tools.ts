@@ -39,6 +39,13 @@ export const DEFAULT_PLACEMENT_SCHEMA = {
   }
 };
 
+export const MATERIAL_SCHEMA = {
+  type: 'string',
+  enum: ['Matte', 'Plastic', 'Metal'],
+  description: 'What the object looks like it is made of',
+  default: 'Matte'
+};
+
 /**
  * Generates a new unique name for an object based on the given type.
  * @param type The type of object (e.g., 'Box', 'Cylinder')

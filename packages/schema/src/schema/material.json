@@ -1,0 +1,5 @@
+{
+  "type": "string",
+  "enum": ["Matte", "Plastic", "Metal"],
+  "default": "Matte"
+}

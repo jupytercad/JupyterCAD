@@ -1,4 +1,4 @@
-import { IParsedShape } from '@jupytercad/schema';
+import { IParsedShape, Material } from '@jupytercad/schema';
 import * as THREE from 'three';
 import {
   acceleratedRaycast,
@@ -40,6 +40,18 @@ export const BOUNDING_BOX_COLOR = new THREE.Color(
 export const SPLITVIEW_BACKGROUND_COLOR = new THREE.Color(
   getCSSVariableColor(SPLITVIEW_BACKGROUND_COLOR_CSS)
 );
+
+export const MATERIALS: {
+  [key in Material]: {
+    metalness: number;
+    roughness: number;
+    envMapIntensity: number;
+  };
+} = {
+  Matte: { metalness: 0, roughness: 0.5, envMapIntensity: 0 },
+  Plastic: { metalness: 0, roughness: 0.2, envMapIntensity: 0.3 },
+  Metal: { metalness: 1, roughness: 0.25, envMapIntensity: 1 }
+};
 
 export type BasicMesh = THREE.Mesh<
   THREE.BufferGeometry,
@@ -233,8 +245,8 @@ export function buildShape(options: {
     wireframe: isWireframe,
     flatShading: false,
     clippingPlanes,
-    metalness: 0.5,
-    roughness: 0.5
+    ...(MATERIALS[jcObject.parameters?.Material] ?? MATERIALS.Matte),
+    envMapRotation: new THREE.Euler(Math.PI / 2, 0, 0)
   });
 
   const geometry = new THREE.BufferGeometry();
@@ -255,6 +267,7 @@ export function buildShape(options: {
   meshGroup.visible = visible;
   meshGroup.userData = {
     jcObject,
+    hasFaces: faceList.length > 0,
     type: 'shape'
   };
 

@@ -30,6 +30,10 @@
       "description": "The color of the cone",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the cone"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

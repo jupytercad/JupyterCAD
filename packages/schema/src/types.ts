@@ -9,6 +9,7 @@ export * from './_interface/extrusion';
 export * from './_interface/fuse';
 export * from './_interface/intersection';
 export * from './_interface/jcad';
+export * from './_interface/material';
 export * from './_interface/placement';
 export * from './_interface/sketch';
 export * from './_interface/sphere';

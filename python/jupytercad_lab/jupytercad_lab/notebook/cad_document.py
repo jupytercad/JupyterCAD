@@ -22,6 +22,7 @@ from jupytercad_core.schema import (
     ISketchObject,
     ISphere,
     ITorus,
+    Material,
     Parts,
     ShapeMetadata,
 )
@@ -159,6 +160,19 @@ class CadDocument(CommWidget):
             return color
         else:
             return "#808080"
+
+    def _get_material(self, shape_id: str | int) -> str:
+        """
+        Retrieve the material of a shape by its name or index.
+
+        :param shape_id: The name or index of the shape.
+        :return: The material of the shape.
+        """
+        shape = self.get_object(shape_id)
+        if hasattr(shape, "parameters") and hasattr(shape.parameters, "Material"):
+            return shape.parameters.Material
+        else:
+            return "Matte"
 
     def remove(self, name: str) -> CadDocument:
         """
@@ -361,6 +375,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str = "Matte",
     ) -> CadDocument:
         """
         Add a box to the document.
@@ -373,6 +388,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal".
         :return: The document itself.
         """
         data = {
@@ -383,6 +399,7 @@ class CadDocument(CommWidget):
                 "Width": width,
                 "Height": height,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -403,6 +420,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str = "Matte",
     ) -> CadDocument:
         """
         Add a cone to the document.
@@ -416,6 +434,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal".
         :return: The document itself.
         """
         data = {
@@ -427,6 +446,7 @@ class CadDocument(CommWidget):
                 "Height": height,
                 "Angle": angle,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -448,6 +468,7 @@ class CadDocument(CommWidget):
         rotation_angle: float = 0,
         first_angle: float = 0,
         second_angle: float = 0,
+        material: str = "Matte",
     ) -> CadDocument:
         """
         Add a cylinder to the document.
@@ -462,6 +483,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal".
         :return: The document itself.
         """
         data = {
@@ -474,6 +496,7 @@ class CadDocument(CommWidget):
                 "FirstAngle": first_angle,
                 "SecondAngle": second_angle,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -494,6 +517,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str = "Matte",
     ) -> CadDocument:
         """
         Add a sphere to the document.
@@ -507,6 +531,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal".
         :return: The document itself.
         """
         data = {
@@ -518,6 +543,7 @@ class CadDocument(CommWidget):
                 "Angle2": angle2,
                 "Angle3": angle3,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -539,6 +565,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str = "Matte",
     ) -> CadDocument:
         """
         Add a torus to the document.
@@ -553,6 +580,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal".
         :return: The document itself.
         """
         data = {
@@ -565,6 +593,7 @@ class CadDocument(CommWidget):
                 "Angle2": angle2,
                 "Angle3": angle3,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -630,6 +659,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str | None = None,
     ) -> CadDocument:
         """
         Apply a cut boolean operation between two objects. If no objects are provided as input, the last two created objects will be used as operands.
@@ -642,6 +672,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal". Defaults to the base object's material if None.
         :return: The document itself.
         """
         base, tool = self._get_boolean_operands(base, tool)
@@ -649,6 +680,8 @@ class CadDocument(CommWidget):
         # Use specified color or fall back to the base object's color
         if color is None:
             color = self._get_color(base)
+        if material is None:
+            material = self._get_material(base)
 
         data = {
             "shape": Parts.Part__Cut.value,
@@ -658,6 +691,7 @@ class CadDocument(CommWidget):
                 "Tool": tool,
                 "Refine": refine,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -679,6 +713,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str | None = None,
     ) -> CadDocument:
         """
         Apply a union boolean operation between two objects. If no objects are provided as input, the last two created objects will be used as operands.
@@ -691,6 +726,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal". Defaults to the base object's material if None.
         :return: The document itself.
         """
         shape1, shape2 = self._get_boolean_operands(shape1, shape2)
@@ -698,6 +734,8 @@ class CadDocument(CommWidget):
         # Use specified color or fall back to the base object's color
         if color is None:
             color = self._get_color(shape1)
+        if material is None:
+            material = self._get_material(shape1)
 
         data = {
             "shape": Parts.Part__MultiFuse.value,
@@ -706,6 +744,7 @@ class CadDocument(CommWidget):
                 "Shapes": [shape1, shape2],
                 "Refine": refine,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -727,6 +766,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str | None = None,
     ) -> CadDocument:
         """
         Apply an intersection boolean operation between two objects.
@@ -740,6 +780,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal". Defaults to the base object's material if None.
         :return: The document itself.
         """
         shape1, shape2 = self._get_boolean_operands(shape1, shape2)
@@ -747,6 +788,8 @@ class CadDocument(CommWidget):
         # Use specified color or fall back to the base object's color
         if color is None:
             color = self._get_color(shape1)
+        if material is None:
+            material = self._get_material(shape1)
 
         data = {
             "shape": Parts.Part__MultiCommon.value,
@@ -755,6 +798,7 @@ class CadDocument(CommWidget):
                 "Shapes": [shape1, shape2],
                 "Refine": refine,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -778,6 +822,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str | None = None,
     ) -> CadDocument:
         """
         Apply an extrusion operation on an object.
@@ -793,12 +838,15 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal". Defaults to the base object's material if None.
         :return: The document itself.
         """
         shape = self._get_operand(shape)
 
         if color is None:
             color = self._get_color(shape)
+        if material is None:
+            material = self._get_material(shape)
 
         data = {
             "shape": Parts.Part__Extrusion.value,
@@ -810,6 +858,7 @@ class CadDocument(CommWidget):
                 "LengthRev": length_rev,
                 "Solid": solid,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -830,6 +879,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str | None = None,
     ) -> CadDocument:
         """
         Apply a chamfer operation on an object.
@@ -843,6 +893,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal". Defaults to the base object's material if None.
         :return: The document itself.
         """
         shape = self._get_operand(shape)
@@ -850,6 +901,8 @@ class CadDocument(CommWidget):
         # Use specified color or fall back to the base object's color
         if color is None:
             color = self._get_color(shape)
+        if material is None:
+            material = self._get_material(shape)
 
         data = {
             "shape": Parts.Part__Chamfer.value,
@@ -859,6 +912,7 @@ class CadDocument(CommWidget):
                 "Edge": _edge_list(edge),
                 "Dist": dist,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -879,6 +933,7 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        material: str | None = None,
     ) -> CadDocument:
         """
         Apply a fillet operation on an object.
@@ -892,6 +947,7 @@ class CadDocument(CommWidget):
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param material: How the object looks: "Matte", "Plastic" or "Metal". Defaults to the base object's material if None.
         :return: The document itself.
         """
         shape = self._get_operand(shape)
@@ -899,6 +955,8 @@ class CadDocument(CommWidget):
         # Use specified color or fall back to the base object's color
         if color is None:
             color = self._get_color(shape)
+        if material is None:
+            material = self._get_material(shape)
 
         data = {
             "shape": Parts.Part__Fillet.value,
@@ -908,6 +966,7 @@ class CadDocument(CommWidget):
                 "Edge": _edge_list(edge),
                 "Radius": radius,
                 "Color": color,
+                "Material": material,
                 "Placement": {
                     "Position": position,
                     "Axis": rotation_axis,
@@ -967,6 +1026,21 @@ class CadDocument(CommWidget):
             raise RuntimeError(f"No object named {name}")
         parameters = obj.get("parameters", {})
         parameters["Color"] = value
+        obj["parameters"] = parameters
+
+    def set_material(self, name: str, value: str):
+        """
+        Set the material of an object.
+
+        :param name: The name of the object.
+        :param value: How the object looks: "Matte", "Plastic" or "Metal".
+        """
+        obj: Map | None = self._get_yobject_by_name(name)
+
+        if obj is None:
+            raise RuntimeError(f"No object named {name}")
+        parameters = obj.get("parameters", {})
+        parameters["Material"] = Material(value).value
         obj["parameters"] = parameters
 
     def check_exist(self, name: str) -> bool:

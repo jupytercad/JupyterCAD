@@ -36,6 +36,10 @@
       "description": "The color of the chamfer",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the chamfer"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }

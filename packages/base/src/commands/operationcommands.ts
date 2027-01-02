@@ -23,6 +23,7 @@ import {
   addObjectToSharedModel,
   DEFAULT_PLACEMENT_SCHEMA,
   executeOperator,
+  MATERIAL_SCHEMA,
   setVisible
 } from './tools';
 import { handleRemoveObject } from '../panelview';
@@ -87,6 +88,7 @@ export function addShapeCreationCommands(options: {
                 description: 'The color of the box',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -169,6 +171,7 @@ export function addShapeCreationCommands(options: {
                 description: 'The color of the cylinder',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -241,6 +244,7 @@ export function addShapeCreationCommands(options: {
                 description: 'The color of the sphere',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -314,6 +318,7 @@ export function addShapeCreationCommands(options: {
                 description: 'The color of the cone',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -400,6 +405,7 @@ export function addShapeCreationCommands(options: {
                 description: 'The color of the torus',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -608,6 +614,7 @@ export function addShapeOperationCommands(options: {
                 description: 'The color of the cut object',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -697,6 +704,7 @@ export function addShapeOperationCommands(options: {
                 description: 'The color of the extrusion',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -762,6 +770,7 @@ export function addShapeOperationCommands(options: {
                 description: 'The color of the intersection',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -828,6 +837,7 @@ export function addShapeOperationCommands(options: {
                 description: 'The color of the fused object',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -919,6 +929,7 @@ export function addShapeOperationCommands(options: {
                 description: 'The color of the chamfer',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }
@@ -1011,6 +1022,7 @@ export function addShapeOperationCommands(options: {
                 description: 'The color of the fillet',
                 default: '#808080'
               },
+              Material: MATERIAL_SCHEMA,
               Placement: DEFAULT_PLACEMENT_SCHEMA
             }
           }

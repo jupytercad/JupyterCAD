@@ -18,6 +18,10 @@
       "description": "The color of the object",
       "default": "#808080"
     },
+    "Material": {
+      "$ref": "./material.json",
+      "description": "The material of the object"
+    },
     "Placement": {
       "$ref": "./placement.json"
     }
