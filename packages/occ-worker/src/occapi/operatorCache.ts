@@ -13,6 +13,7 @@ const SHAPE_CACHE = new Map<
 const PRIMITIVE_OPERATORS = [
   'Part::Box',
   'Part::Cylinder',
+  'Part::Prism',
   'Part::Sphere',
   'Part::Cone',
   'Part::Torus',

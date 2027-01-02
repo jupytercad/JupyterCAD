@@ -10,6 +10,7 @@ export * from './_interface/fuse';
 export * from './_interface/intersection';
 export * from './_interface/jcad';
 export * from './_interface/placement';
+export * from './_interface/prism';
 export * from './_interface/sketch';
 export * from './_interface/sphere';
 export * from './_interface/torus';

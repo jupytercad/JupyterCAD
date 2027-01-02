@@ -19,6 +19,7 @@ from jupytercad_core.schema import (
     IFillet,
     IFuse,
     IIntersection,
+    IPrism,
     ISketchObject,
     ISphere,
     ITorus,
@@ -484,6 +485,53 @@ class CadDocument(CommWidget):
         }
         return self.add_object(OBJECT_FACTORY.create_object(data, self))
 
+    def add_prism(
+        self,
+        name: str = "",
+        polygon: int = 6,
+        circumradius: float = 2,
+        height: float = 10,
+        first_angle: float = 0,
+        second_angle: float = 0,
+        color: str = "#808080",
+        position: list[float] = [0, 0, 0],
+        rotation_axis: list[float] = [0, 0, 1],
+        rotation_angle: float = 0,
+    ) -> CadDocument:
+        """
+        Add a prism to the document.
+
+        :param name: The name that will be used for the object in the document.
+        :param polygon: The number of sides of the prism base (at least 3).
+        :param circumradius: The circumradius of the prism base.
+        :param height: The height of the prism.
+        :param first_angle: The skew angle in the local X direction, in degrees.
+        :param second_angle: The skew angle in the local Y direction, in degrees.
+        :param color: The color of the prism in hex format (e.g., "#FF5733") or RGB float list.
+        :param position: The shape 3D position.
+        :param rotation_axis: The 3D axis used for the rotation.
+        :param rotation_angle: The shape rotation angle, in degrees.
+        :return: The document itself.
+        """
+        data = {
+            "shape": Parts.Part__Prism.value,
+            "name": name if name else self._new_name("Prism"),
+            "parameters": {
+                "Polygon": polygon,
+                "Circumradius": circumradius,
+                "Height": height,
+                "FirstAngle": first_angle,
+                "SecondAngle": second_angle,
+                "Color": color,
+                "Placement": {
+                    "Position": position,
+                    "Axis": rotation_axis,
+                    "Angle": rotation_angle,
+                },
+            },
+        }
+        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+
     def add_sphere(
         self,
         name: str = "",
@@ -841,6 +889,8 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        reversed: bool = False,
+        symmetric: bool = False,
     ) -> CadDocument:
         """
         Apply an extrusion operation on an object.
@@ -848,14 +898,16 @@ class CadDocument(CommWidget):
 
         :param name: The name that will be used for the object in the document.
         :param shape: The input object used for the extrusion. Can be the name of the object or its index in the objects list.
-        :param direction: The direction of the extrusion.
-        :param length_fwd: The length of the extrusion.
-        :param length_rev: The length of the extrusion in the reverse direction.
+        :param direction: The direction of the extrusion. It is normalized; its magnitude is used when both lengths are zero.
+        :param length_fwd: The length of the extrusion. When symmetric is True, this is the total length in both directions.
+        :param length_rev: The additional length in the reverse direction. Ignored when symmetric is True.
         :param solid: Whether to create a solid or a shell.
         :param color: The color in hex format (e.g., "#FF5733") or RGB float list. Defaults to the base object's color if None.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param reversed: Whether to swap the direction of extrusion.
+        :param symmetric: Whether to extrude in both directions to a total of length_fwd, ignoring length_rev.
         :return: The document itself.
         """
         shape = self._get_operand(shape)
@@ -872,6 +924,8 @@ class CadDocument(CommWidget):
                 "LengthFwd": length_fwd,
                 "LengthRev": length_rev,
                 "Solid": solid,
+                "Reversed": reversed,
+                "Symmetric": symmetric,
                 "Color": color,
                 "Placement": {
                     "Position": position,
@@ -1079,6 +1133,7 @@ class PythonJcadObject(BaseModel):
         | IExtrusion
         | IIntersection
         | IFuse
+        | IPrism
         | ISphere
         | ITorus
         | IWedge
@@ -1153,6 +1208,7 @@ OBJECT_FACTORY.register_factory(Parts.Part__Cylinder.value, ICylinder)
 OBJECT_FACTORY.register_factory(Parts.Part__Extrusion.value, IExtrusion)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiCommon.value, IIntersection)
 OBJECT_FACTORY.register_factory(Parts.Part__MultiFuse.value, IFuse)
+OBJECT_FACTORY.register_factory(Parts.Part__Prism.value, IPrism)
 OBJECT_FACTORY.register_factory(Parts.Part__Sphere.value, ISphere)
 OBJECT_FACTORY.register_factory(Parts.Part__Torus.value, ITorus)
 OBJECT_FACTORY.register_factory(Parts.Part__Wedge.value, IWedge)

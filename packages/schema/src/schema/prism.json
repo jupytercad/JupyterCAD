@@ -1,0 +1,53 @@
+{
+  "type": "object",
+  "title": "IPrism",
+  "description": "Part::Prism",
+  "required": [
+    "Polygon",
+    "Circumradius",
+    "Height",
+    "FirstAngle",
+    "SecondAngle",
+    "Placement"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "Polygon": {
+      "type": "integer",
+      "minimum": 3,
+      "description": "Number of sides of the prism base"
+    },
+    "Circumradius": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Circumradius of the prism base"
+    },
+    "Height": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Height of the prism along its local Z axis"
+    },
+    "FirstAngle": {
+      "type": "number",
+      "minimum": -89.99999,
+      "maximum": 89.99999,
+      "default": 0,
+      "description": "Skew angle in the local X direction, in degrees"
+    },
+    "SecondAngle": {
+      "type": "number",
+      "minimum": -89.99999,
+      "maximum": 89.99999,
+      "default": 0,
+      "description": "Skew angle in the local Y direction, in degrees"
+    },
+    "Color": {
+      "type": "string",
+      "description": "The color of the prism",
+      "default": "#808080"
+    },
+    "Placement": {
+      "$ref": "./placement.json"
+    }
+  }
+}
