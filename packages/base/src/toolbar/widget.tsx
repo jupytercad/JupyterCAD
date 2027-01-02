@@ -148,6 +148,15 @@ export class ToolbarWidget extends ReactiveToolbar {
           })
         );
 
+        this.addItem(
+          'New Wedge',
+          new CommandToolbarButton({
+            id: CommandIDs.newWedge,
+            label: '',
+            commands: options.commands
+          })
+        );
+
         this.addItem('separator2', new Separator());
 
         // Operators

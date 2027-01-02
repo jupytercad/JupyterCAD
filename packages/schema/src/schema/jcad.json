@@ -44,6 +44,7 @@
         "Part::Sphere",
         "Part::Cone",
         "Part::Torus",
+        "Part::Wedge",
         "Part::Cut",
         "Part::MultiFuse",
         "Part::MultiCommon",

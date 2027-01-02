@@ -23,6 +23,7 @@ from jupytercad_core.schema import (
     ISketchObject,
     ISphere,
     ITorus,
+    IWedge,
     Parts,
     ShapeMetadata,
 )
@@ -622,6 +623,68 @@ class CadDocument(CommWidget):
         }
         return self.add_object(OBJECT_FACTORY.create_object(data, self))
 
+    def add_wedge(
+        self,
+        name: str = "",
+        x_min: float = 0,
+        y_min: float = 0,
+        z_min: float = 0,
+        x2_min: float = 2,
+        z2_min: float = 2,
+        x_max: float = 10,
+        y_max: float = 10,
+        z_max: float = 10,
+        x2_max: float = 8,
+        z2_max: float = 8,
+        color: str = "#808080",
+        position: list[float] = [0, 0, 0],
+        rotation_axis: list[float] = [0, 0, 1],
+        rotation_angle: float = 0,
+    ) -> CadDocument:
+        """
+        Add a wedge to the document.
+
+        :param name: The name that will be used for the object in the document.
+        :param x_min: The minimum X coordinate at y_min.
+        :param y_min: The minimum Y coordinate.
+        :param z_min: The minimum Z coordinate at y_min.
+        :param x2_min: The minimum X coordinate at y_max.
+        :param z2_min: The minimum Z coordinate at y_max.
+        :param x_max: The maximum X coordinate at y_min.
+        :param y_max: The maximum Y coordinate.
+        :param z_max: The maximum Z coordinate at y_min.
+        :param x2_max: The maximum X coordinate at y_max.
+        :param z2_max: The maximum Z coordinate at y_max.
+        :param color: The color of the wedge in hex format (e.g., "#FF5733") or RGB float list.
+        :param position: The shape 3D position.
+        :param rotation_axis: The 3D axis used for the rotation.
+        :param rotation_angle: The shape rotation angle, in degrees.
+        :return: The document itself.
+        """
+        data = {
+            "shape": Parts.Part__Wedge.value,
+            "name": name if name else self._new_name("Wedge"),
+            "parameters": {
+                "Xmin": x_min,
+                "Ymin": y_min,
+                "Zmin": z_min,
+                "X2min": x2_min,
+                "Z2min": z2_min,
+                "Xmax": x_max,
+                "Ymax": y_max,
+                "Zmax": z_max,
+                "X2max": x2_max,
+                "Z2max": z2_max,
+                "Color": color,
+                "Placement": {
+                    "Position": position,
+                    "Axis": rotation_axis,
+                    "Angle": rotation_angle,
+                },
+            },
+        }
+        return self.add_object(OBJECT_FACTORY.create_object(data, self))
+
     def add_sketch(
         self,
         name: str = "",
@@ -1073,6 +1136,7 @@ class PythonJcadObject(BaseModel):
         | IPrism
         | ISphere
         | ITorus
+        | IWedge
         | ISketchObject
         | IFillet
         | IChamfer
@@ -1147,6 +1211,7 @@ OBJECT_FACTORY.register_factory(Parts.Part__MultiFuse.value, IFuse)
 OBJECT_FACTORY.register_factory(Parts.Part__Prism.value, IPrism)
 OBJECT_FACTORY.register_factory(Parts.Part__Sphere.value, ISphere)
 OBJECT_FACTORY.register_factory(Parts.Part__Torus.value, ITorus)
+OBJECT_FACTORY.register_factory(Parts.Part__Wedge.value, IWedge)
 OBJECT_FACTORY.register_factory(Parts.Sketcher__SketchObject.value, ISketchObject)
 OBJECT_FACTORY.register_factory(Parts.Part__Chamfer.value, IChamfer)
 OBJECT_FACTORY.register_factory(Parts.Part__Fillet.value, IFillet)

@@ -45,6 +45,7 @@ import {
   transformIcon,
   unionIcon,
   videoSolidIcon,
+  wedgeIcon,
   wireframeIcon
 } from '../tools';
 import { ExplodedView, JupyterCadTracker } from '../types';
@@ -553,6 +554,18 @@ export function addCommands(
     execute: Private.createPart('torus', tracker, commands)
   });
 
+  commands.addCommand(CommandIDs.newWedge, {
+    label: trans.__('New Wedge'),
+    isEnabled: () => {
+      return tracker.currentWidget
+        ? tracker.currentWidget.model.sharedModel.editable
+        : false;
+    },
+    icon: wedgeIcon,
+    describedBy: { args: { type: 'object', properties: {} } },
+    execute: Private.createPart('wedge', tracker, commands)
+  });
+
   commands.addCommand(CommandIDs.extrusion, {
     label: trans.__('Extrusion'),
     isEnabled: () => {
@@ -1055,6 +1068,7 @@ export namespace CommandIDs {
   export const newSphere = 'jupytercad:newSphere';
   export const newCone = 'jupytercad:newCone';
   export const newTorus = 'jupytercad:newTorus';
+  export const newWedge = 'jupytercad:newWedge';
 
   export const cut = 'jupytercad:cut';
   export const extrusion = 'jupytercad:extrusion';

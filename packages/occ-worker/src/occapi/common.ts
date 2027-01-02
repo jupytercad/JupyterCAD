@@ -59,6 +59,7 @@ const _ShapesFactory: {
   'Part::Sphere': undefined,
   'Part::Cone': undefined,
   'Part::Torus': undefined,
+  'Part::Wedge': undefined,
   'Part::Cut': undefined,
   'Part::MultiFuse': undefined,
   'Part::Extrusion': undefined,

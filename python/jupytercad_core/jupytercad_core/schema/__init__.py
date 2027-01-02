@@ -9,6 +9,7 @@ from .interfaces.jcad import Parts, ShapeMetadata  # noqa
 from .interfaces.prism import IPrism  # noqa
 from .interfaces.sphere import ISphere  # noqa
 from .interfaces.torus import ITorus  # noqa
+from .interfaces.wedge import IWedge  # noqa
 from .interfaces.chamfer import IChamfer  # noqa
 from .interfaces.fillet import IFillet  # noqa
 from .interfaces.any import IAny  # noqa

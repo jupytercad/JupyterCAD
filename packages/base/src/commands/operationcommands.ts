@@ -13,7 +13,8 @@ import {
   IJupyterCadDoc,
   IPrism,
   ISphere,
-  ITorus
+  ITorus,
+  IWedge
 } from '@jupytercad/schema';
 import { WidgetTracker } from '@jupyterlab/apputils';
 import { IRenderMime } from '@jupyterlab/rendermime';
@@ -35,6 +36,7 @@ export namespace ShapeCreationCommandIDs {
   export const newSphereWithParams = 'jupytercad:newSphereWithParams';
   export const newConeWithParams = 'jupytercad:newConeWithParams';
   export const newTorusWithParams = 'jupytercad:newTorusWithParams';
+  export const newWedgeWithParams = 'jupytercad:newWedgeWithParams';
 }
 
 export const ShapeCreationCommandMap = {
@@ -43,7 +45,8 @@ export const ShapeCreationCommandMap = {
   'Part::Prism': ShapeCreationCommandIDs.newPrismWithParams,
   'Part::Sphere': ShapeCreationCommandIDs.newSphereWithParams,
   'Part::Cone': ShapeCreationCommandIDs.newConeWithParams,
-  'Part::Torus': ShapeCreationCommandIDs.newTorusWithParams
+  'Part::Torus': ShapeCreationCommandIDs.newTorusWithParams,
+  'Part::Wedge': ShapeCreationCommandIDs.newWedgeWithParams
 };
 
 export function addShapeCreationCommands(options: {
@@ -509,6 +512,107 @@ export function addShapeCreationCommands(options: {
       }
       const objectModel: IJCadObject = {
         shape: 'Part::Torus',
+        parameters,
+        visible: true,
+        name: Name
+      };
+
+      await addObjectToSharedModel({ objectModel, jcadWidget: current });
+    }) as any
+  });
+  commands.addCommand(ShapeCreationCommandIDs.newWedgeWithParams, {
+    label: trans.__('New Wedge From Parameters'),
+    isEnabled: () => true,
+    describedBy: {
+      args: {
+        type: 'object',
+        required: ['filePath', 'Name', 'parameters'],
+        properties: {
+          filePath: {
+            type: 'string',
+            description: 'The path to the jcad file to be modified'
+          },
+          Name: { type: 'string', description: 'Name of the new object' },
+          parameters: {
+            type: 'object',
+            required: [
+              'Xmin',
+              'Ymin',
+              'Zmin',
+              'X2min',
+              'Z2min',
+              'Xmax',
+              'Ymax',
+              'Zmax',
+              'X2max',
+              'Z2max',
+              'Placement'
+            ],
+            properties: {
+              Xmin: {
+                type: 'number',
+                description: 'The minimum X coordinate at Ymin'
+              },
+              Ymin: {
+                type: 'number',
+                description: 'The minimum Y coordinate'
+              },
+              Zmin: {
+                type: 'number',
+                description: 'The minimum Z coordinate at Ymin'
+              },
+              X2min: {
+                type: 'number',
+                description: 'The minimum X coordinate at Ymax'
+              },
+              Z2min: {
+                type: 'number',
+                description: 'The minimum Z coordinate at Ymax'
+              },
+              Xmax: {
+                type: 'number',
+                description: 'The maximum X coordinate at Ymin'
+              },
+              Ymax: {
+                type: 'number',
+                description: 'The maximum Y coordinate'
+              },
+              Zmax: {
+                type: 'number',
+                description: 'The maximum Z coordinate at Ymin'
+              },
+              X2max: {
+                type: 'number',
+                description: 'The maximum X coordinate at Ymax'
+              },
+              Z2max: {
+                type: 'number',
+                description: 'The maximum Z coordinate at Ymax'
+              },
+              Color: {
+                type: 'string',
+                description: 'The color of the wedge',
+                default: '#808080'
+              },
+              Placement: DEFAULT_PLACEMENT_SCHEMA
+            }
+          }
+        }
+      }
+    },
+    execute: (async (args: {
+      filePath: string;
+      Name: string;
+      parameters: IWedge;
+    }) => {
+      const { Name, filePath, parameters } = args;
+      const current = tracker.find(w => w.model.filePath === filePath);
+
+      if (!current) {
+        return;
+      }
+      const objectModel: IJCadObject = {
+        shape: 'Part::Wedge',
         parameters,
         visible: true,
         name: Name

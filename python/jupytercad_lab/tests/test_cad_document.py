@@ -189,6 +189,23 @@ class CadDocumentExtrusionTests(unittest.TestCase):
         self.assertIs(parameters["Reversed"], False)
         self.assertIs(parameters["Symmetric"], False)
 
+    def test_add_wedge(self):
+        document = CadDocument()
+        document.add_wedge(name="Wedge")
+        obj = document._objects_array.to_py()[0]
+
+        self.assertEqual(obj["shape"], "Part::Wedge")
+        self.assertEqual(obj["parameters"]["Xmin"], 0)
+        self.assertEqual(obj["parameters"]["Ymin"], 0)
+        self.assertEqual(obj["parameters"]["Zmin"], 0)
+        self.assertEqual(obj["parameters"]["X2min"], 2)
+        self.assertEqual(obj["parameters"]["Z2min"], 2)
+        self.assertEqual(obj["parameters"]["Xmax"], 10)
+        self.assertEqual(obj["parameters"]["Ymax"], 10)
+        self.assertEqual(obj["parameters"]["Zmax"], 10)
+        self.assertEqual(obj["parameters"]["X2max"], 8)
+        self.assertEqual(obj["parameters"]["Z2max"], 8)
+
 
 if __name__ == "__main__":
     unittest.main()

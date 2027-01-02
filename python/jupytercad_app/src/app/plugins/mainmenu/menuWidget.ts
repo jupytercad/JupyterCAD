@@ -107,6 +107,10 @@ export class MainMenu extends MenuBar {
     });
     shapeMenu.addItem({
       type: 'command',
+      command: CommandIDs.newWedge
+    });
+    shapeMenu.addItem({
+      type: 'command',
       command: CommandIDs.newCone
     });
 
