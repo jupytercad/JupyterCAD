@@ -1,6 +1,6 @@
 <svg width="16" height="16" viewBox="0 0 16 16" version="1.1" xmlns="http://www.w3.org/2000/svg">
-  <g class="jp-icon3" fill="none" stroke="#616161" stroke-width="1.2" stroke-linejoin="round">
-    <path d="M2 11h11V3Z" />
-    <path d="M2 11l3 3h10l-2-3M13 3l2 3v8" />
+  <g class="jp-icon3" stroke="#616161" stroke-width="1.2" stroke-linejoin="round">
+    <path fill="none" d="M2 11h11V3Z" />
+    <path fill="none" d="M2 11l3 3h10l-2-3M13 3l2 3v8" />
   </g>
 </svg>

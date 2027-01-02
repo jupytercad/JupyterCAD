@@ -62,11 +62,11 @@ test('Should create a wedge with the default parameters', async ({ page }) => {
 test('Should create a pyramid when the top face collapses to a point', async ({
   page
 }) => {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const widget = window.jupyterapp.shell.currentWidget as any;
-    widget.model.sharedModel.addObject({
-      name: 'Pyramid',
-      shape: 'Part::Wedge',
+    await window.jupyterapp.commands.execute('jupytercad:newWedgeWithParams', {
+      filePath: widget.model.filePath,
+      Name: 'Pyramid',
       parameters: {
         Xmin: 0,
         Ymin: 0,
@@ -80,8 +80,7 @@ test('Should create a pyramid when the top face collapses to a point', async ({
         Z2max: 5,
         Color: '#808080',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
-      },
-      visible: true
+      }
     });
   });
 
@@ -112,28 +111,30 @@ test('Should preserve top deltas within the OCCT confusion tolerance', async ({
     { name: 'NearZeroWidth', delta: 5e-8 },
     { name: 'ConfusionWidth', delta: 1e-7 }
   ];
-  await page.evaluate(testCases => {
+  await page.evaluate(async testCases => {
     const widget = window.jupyterapp.shell.currentWidget as any;
     for (const { name, delta } of testCases) {
-      widget.model.sharedModel.addObject({
-        name,
-        shape: 'Part::Wedge',
-        parameters: {
-          Xmin: 0,
-          Ymin: 0,
-          Zmin: 0,
-          X2min: 2,
-          Z2min: 2,
-          Xmax: 10,
-          Ymax: 10,
-          Zmax: 10,
-          X2max: 2 + delta,
-          Z2max: 8,
-          Color: '#808080',
-          Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
-        },
-        visible: true
-      });
+      await window.jupyterapp.commands.execute(
+        'jupytercad:newWedgeWithParams',
+        {
+          filePath: widget.model.filePath,
+          Name: name,
+          parameters: {
+            Xmin: 0,
+            Ymin: 0,
+            Zmin: 0,
+            X2min: 2,
+            Z2min: 2,
+            Xmax: 10,
+            Ymax: 10,
+            Zmax: 10,
+            X2max: 2 + delta,
+            Z2max: 8,
+            Color: '#808080',
+            Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
+          }
+        }
+      );
     }
   }, cases);
 

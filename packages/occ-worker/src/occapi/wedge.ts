@@ -43,7 +43,7 @@ export function _Wedge(
     Z2max - Z2min < 0 ||
     X2max - X2min < 0
   ) {
-    return;
+    throw new Error('Invalid wedge parameters');
   }
 
   const oc = getOcc();
@@ -67,7 +67,7 @@ export function _Wedge(
   const solidMaker = new oc.BRepBuilderAPI_MakeSolid_1();
   solidMaker.Add(wedge.Shell());
   if (!solidMaker.IsDone()) {
-    return;
+    throw new Error('Failed to build the wedge');
   }
 
   return setShapePlacement(solidMaker.Solid(), Placement);
