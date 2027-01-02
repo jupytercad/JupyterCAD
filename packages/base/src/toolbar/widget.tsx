@@ -235,6 +235,14 @@ export class ToolbarWidget extends ReactiveToolbar {
           })
         );
         this.addItem(
+          'Turntable View',
+          new CommandToolbarButton({
+            id: CommandIDs.turntable,
+            label: '',
+            commands: options.commands
+          })
+        );
+        this.addItem(
           'Toggle Transform Controls',
           new CommandToolbarButton({
             id: CommandIDs.transform,
