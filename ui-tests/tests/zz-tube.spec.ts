@@ -51,19 +51,18 @@ test('Should create a tube with the default parameters', async ({ page }) => {
 test('Should create a solid cylinder when the inner radius is zero', async ({
   page
 }) => {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const widget = window.jupyterapp.shell.currentWidget as any;
-    widget.model.sharedModel.addObject({
-      name: 'SolidTube',
-      shape: 'Part::Tube',
+    await window.jupyterapp.commands.execute('jupytercad:newTubeWithParams', {
+      filePath: widget.model.filePath,
+      Name: 'SolidTube',
       parameters: {
         OuterRadius: 5,
         InnerRadius: 0,
         Height: 10,
         Color: '#808080',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
-      },
-      visible: true
+      }
     });
   });
 

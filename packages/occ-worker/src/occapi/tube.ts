@@ -8,13 +8,11 @@ export function _Tube(
   _: IJCadContent
 ): OCC.TopoDS_Shape | undefined {
   const { OuterRadius, InnerRadius, Height, Placement } = arg;
-  if (
-    OuterRadius <= 0 ||
-    Height <= 0 ||
-    InnerRadius < 0 ||
-    InnerRadius >= OuterRadius
-  ) {
-    return;
+  if (OuterRadius <= 0 || Height <= 0 || InnerRadius < 0) {
+    throw new Error('Invalid tube parameters');
+  }
+  if (InnerRadius >= OuterRadius) {
+    throw new Error('The inner radius must be smaller than the outer radius');
   }
 
   const oc = getOcc();
@@ -39,7 +37,7 @@ export function _Tube(
     new oc.Message_ProgressRange_1()
   );
   if (!operator.IsDone()) {
-    return;
+    throw new Error('Failed to build the tube');
   }
 
   return setShapePlacement(operator.Shape(), Placement);
