@@ -11,6 +11,7 @@ import {
   IIntersection,
   IJCadObject,
   IJupyterCadDoc,
+  IPrism,
   ISphere,
   ITorus
 } from '@jupytercad/schema';
@@ -30,6 +31,7 @@ import { handleRemoveObject } from '../panelview';
 export namespace ShapeCreationCommandIDs {
   export const newBoxWithParams = 'jupytercad:newBoxWithParams';
   export const newCylinderWithParams = 'jupytercad:newCylinderWithParams';
+  export const newPrismWithParams = 'jupytercad:newPrismWithParams';
   export const newSphereWithParams = 'jupytercad:newSphereWithParams';
   export const newConeWithParams = 'jupytercad:newConeWithParams';
   export const newTorusWithParams = 'jupytercad:newTorusWithParams';
@@ -38,6 +40,7 @@ export namespace ShapeCreationCommandIDs {
 export const ShapeCreationCommandMap = {
   'Part::Box': ShapeCreationCommandIDs.newBoxWithParams,
   'Part::Cylinder': ShapeCreationCommandIDs.newCylinderWithParams,
+  'Part::Prism': ShapeCreationCommandIDs.newPrismWithParams,
   'Part::Sphere': ShapeCreationCommandIDs.newSphereWithParams,
   'Part::Cone': ShapeCreationCommandIDs.newConeWithParams,
   'Part::Torus': ShapeCreationCommandIDs.newTorusWithParams
@@ -188,6 +191,93 @@ export function addShapeCreationCommands(options: {
       }
       const objectModel: IJCadObject = {
         shape: 'Part::Cylinder',
+        parameters,
+        visible: true,
+        name: Name
+      };
+
+      await addObjectToSharedModel({ objectModel, jcadWidget: current });
+    }) as any
+  });
+  commands.addCommand(ShapeCreationCommandIDs.newPrismWithParams, {
+    label: trans.__('New Prism From Parameters'),
+    isEnabled: () => true,
+    describedBy: {
+      args: {
+        type: 'object',
+        required: ['filePath', 'Name', 'parameters'],
+        properties: {
+          filePath: {
+            type: 'string',
+            description: 'The path to the jcad file to be modified'
+          },
+          Name: { type: 'string', description: 'Name of the new object' },
+          parameters: {
+            type: 'object',
+            required: [
+              'Polygon',
+              'Circumradius',
+              'Height',
+              'FirstAngle',
+              'SecondAngle',
+              'Placement'
+            ],
+            properties: {
+              Polygon: {
+                type: 'integer',
+                minimum: 3,
+                description: 'The number of sides of the prism base'
+              },
+              Circumradius: {
+                type: 'number',
+                exclusiveMinimum: 0,
+                description: 'The circumradius of the prism base'
+              },
+              Height: {
+                type: 'number',
+                exclusiveMinimum: 0,
+                description: 'The height of the prism along its local Z axis'
+              },
+              FirstAngle: {
+                type: 'number',
+                minimum: -89.99999,
+                maximum: 89.99999,
+                default: 0,
+                description:
+                  'The skew angle in the local X direction, in degrees'
+              },
+              SecondAngle: {
+                type: 'number',
+                minimum: -89.99999,
+                maximum: 89.99999,
+                default: 0,
+                description:
+                  'The skew angle in the local Y direction, in degrees'
+              },
+              Color: {
+                type: 'string',
+                description: 'The color of the prism',
+                default: '#808080'
+              },
+              Placement: DEFAULT_PLACEMENT_SCHEMA
+            }
+          }
+        }
+      }
+    },
+    execute: (async (args: {
+      filePath: string;
+      Name: string;
+      parameters: IPrism;
+    }) => {
+      const { Name, filePath, parameters } = args;
+      const current = tracker.find(w => w.model.filePath === filePath);
+
+      if (!current) {
+        return;
+      }
+      const objectModel: IJCadObject = {
+        shape: 'Part::Prism',
         parameters,
         visible: true,
         name: Name
