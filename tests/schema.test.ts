@@ -52,6 +52,26 @@ describe('3.1 chamfer and fillet schemas', () => {
   });
 });
 
+describe('cone schema', () => {
+  it('accepts either zero radius and rejects negative radii', () => {
+    const validate = new Ajv({ strict: false }).compile(
+      (forms as any)['Part::Cone']
+    );
+    const parameters = (Radius1: number, Radius2: number) => ({
+      Radius1,
+      Radius2,
+      Height: 1,
+      Angle: 360,
+      Placement: placement
+    });
+
+    expect(validate(parameters(1, 0))).toBe(true);
+    expect(validate(parameters(0, 1))).toBe(true);
+    expect(validate(parameters(-1, 1))).toBe(false);
+    expect(validate(parameters(1, -1))).toBe(false);
+  });
+});
+
 describe('extrusion schema', () => {
   it('keeps Reversed and Symmetric optional with false defaults', () => {
     const extrusion = (forms as any)['Part::Extrusion'];

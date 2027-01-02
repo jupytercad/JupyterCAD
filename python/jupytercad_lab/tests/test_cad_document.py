@@ -190,5 +190,23 @@ class CadDocumentExtrusionTests(unittest.TestCase):
         self.assertIs(parameters["Symmetric"], False)
 
 
+class CadDocumentConeTests(unittest.TestCase):
+    def test_pointed_cones_accept_either_zero_radius(self):
+        document = CadDocument()
+        document.add_cone(name="PointedTop", radius1=1, radius2=0)
+        document.add_cone(name="PointedBottom", radius1=0, radius2=1)
+        objects = {obj["name"]: obj for obj in document._objects_array.to_py()}
+
+        self.assertEqual(objects["PointedTop"]["parameters"]["Radius1"], 1)
+        self.assertEqual(objects["PointedTop"]["parameters"]["Radius2"], 0)
+        self.assertEqual(objects["PointedBottom"]["parameters"]["Radius1"], 0)
+        self.assertEqual(objects["PointedBottom"]["parameters"]["Radius2"], 1)
+
+    def test_cone_rejects_negative_radii(self):
+        for parameters in ({"radius1": -1}, {"radius2": -1}):
+            with self.subTest(parameters=parameters), self.assertRaises(ValueError):
+                CadDocument().add_cone(**parameters)
+
+
 if __name__ == "__main__":
     unittest.main()
