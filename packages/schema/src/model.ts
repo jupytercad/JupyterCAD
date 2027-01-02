@@ -19,7 +19,8 @@ import {
   ISelection,
   IUserData,
   Pointer,
-  IJCadSettings
+  IJCadSettings,
+  DisplayMode
 } from './interfaces';
 import jcadSchema from './schema/jcad.json';
 import { Contents } from '@jupyterlab/services';
@@ -52,21 +53,12 @@ export class JupyterCadModel implements IJupyterCadModel {
         const setting = await this.settingRegistry.load(SETTINGS_ID);
         this._settings = setting;
 
-        this._updateLocalSettings();
+        this._onSettingsChanged();
 
         setting.changed.connect(this._onSettingsChanged, this);
       } catch (error) {
         console.error(`Failed to load settings for ${SETTINGS_ID}:`, error);
-        this._jcadSettings = {
-          showAxesHelper: false,
-          cameraType: 'Perspective'
-        };
       }
-    } else {
-      this._jcadSettings = {
-        showAxesHelper: false,
-        cameraType: 'Perspective'
-      };
     }
   }
 
@@ -82,6 +74,10 @@ export class JupyterCadModel implements IJupyterCadModel {
     if (oldSettings.cameraType !== newSettings.cameraType) {
       this._settingsChanged.emit('cameraType');
     }
+
+    if (oldSettings.displayMode !== newSettings.displayMode) {
+      this._settingsChanged.emit('displayMode');
+    }
   }
 
   private _updateLocalSettings(): void {
@@ -91,7 +87,8 @@ export class JupyterCadModel implements IJupyterCadModel {
       showAxesHelper: (composite.showAxesHelper as boolean) ?? false,
       cameraType:
         (composite.cameraType as 'Perspective' | 'Orthographic') ??
-        'Perspective'
+        'Perspective',
+      displayMode: (composite.displayMode as DisplayMode) ?? 'Shaded with edges'
     };
   }
 
@@ -459,7 +456,8 @@ export class JupyterCadModel implements IJupyterCadModel {
   private _contentsManager?: Contents.IManager;
   private _jcadSettings: IJCadSettings = {
     showAxesHelper: false,
-    cameraType: 'Perspective'
+    cameraType: 'Perspective',
+    displayMode: 'Shaded with edges'
   };
 
   private _userChanged = new Signal<this, IUserData[]>(this);

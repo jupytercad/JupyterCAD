@@ -9,7 +9,7 @@ export function FollowIndicator(props: IProps) {
       style={{
         position: 'absolute',
         top: 1,
-        right: 3,
+        left: 3,
         background: props.remoteUser.color
       }}
     >

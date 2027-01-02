@@ -36,6 +36,7 @@ import {
   CollaboratorPointers,
   ICollaboratorPointer
 } from './collaboratorpointers';
+import { DisplayModePicker } from './displaymode';
 import { FollowIndicator } from './followindicator';
 import {
   BasicMesh,
@@ -79,7 +80,6 @@ interface IStates {
   annotations: IDict<IAnnotation>;
   collaboratorPointers: IDict<User.IIdentity>;
   firstLoad: boolean;
-  wireframe: boolean;
   transform: boolean;
   clipEnabled: boolean;
   explodedViewEnabled: boolean;
@@ -134,7 +134,6 @@ export class MainView extends React.Component<IProps, IStates> {
       annotations: {},
       collaboratorPointers: {},
       firstLoad: true,
-      wireframe: false,
       transform: false,
       clipEnabled: false,
       explodedViewEnabled: false,
@@ -309,11 +308,18 @@ export class MainView extends React.Component<IProps, IStates> {
 
       this._scene = new THREE.Scene();
 
-      this._ambientLight = new THREE.AmbientLight(0xffffff, 0.5); // soft white light
+      this._ambientLight = new THREE.HemisphereLight(
+        0xffffff,
+        0x909090,
+        0.5 * Math.PI
+      ); // soft white light from above
+      this._ambientLight.position.set(0, 0, 1);
       this._scene.add(this._ambientLight);
 
-      this._cameraLight = new THREE.PointLight(0xffffff, 1);
+      this._cameraLight = new THREE.PointLight(0xffffff, 0.5 * Math.PI);
       this._cameraLight.decay = 0;
+      // Over the left shoulder, and far enough to light any model from the same side
+      this._cameraLight.position.set(-1e6, 1e6, 1e6);
 
       this._camera.add(this._cameraLight);
 
@@ -435,6 +441,7 @@ export class MainView extends React.Component<IProps, IStates> {
           color: DEFAULT_MESH_COLOR,
           opacity: 0.2,
           transparent: true,
+          depthWrite: false,
           side: THREE.DoubleSide
         })
       );
@@ -772,6 +779,10 @@ export class MainView extends React.Component<IProps, IStates> {
     if (changedKey === 'cameraType') {
       this._updateCamera();
     }
+
+    if (changedKey === 'displayMode') {
+      this._applyDisplayMode();
+    }
   }
 
   private _onPointerMove(e: MouseEvent) {
@@ -963,7 +974,6 @@ export class MainView extends React.Component<IProps, IStates> {
       const selected = selectedNames.includes(objName);
       const obj = this._model.sharedModel.getObjectByName(objName);
       const objColor = obj?.parameters?.Color;
-      const isWireframe = this.state.wireframe;
 
       // TODO Have a more generic way to spot non-solid objects
       const isSolid = !(
@@ -975,7 +985,6 @@ export class MainView extends React.Component<IProps, IStates> {
         data,
         clippingPlanes: this._clippingPlanes,
         isSolid,
-        isWireframe,
         objColor
       });
 
@@ -1006,8 +1015,6 @@ export class MainView extends React.Component<IProps, IStates> {
 
           if (!meshGroup.userData.jcObject.visible) {
             meshGroup.visible = true;
-            mainMesh.material.opacity = 0.5;
-            mainMesh.material.transparent = true;
           }
 
           this._selectedMeshes.push(mainMesh);
@@ -1018,21 +1025,11 @@ export class MainView extends React.Component<IProps, IStates> {
           const luminance =
             0.2126 * meshColor.r + 0.7152 * meshColor.g + 0.0722 * meshColor.b;
 
-          let originalEdgeColor;
-
-          // Handling edge color based upon mesh luminance
-          if (luminance >= 0 && luminance <= 0.05) {
-            originalEdgeColor = new THREE.Color(0.2, 0.2, 0.2);
-          } else if (luminance < 0.1) {
-            const scaleFactor = 3 + (0.1 - luminance) * 3;
-            originalEdgeColor = meshColor.clone().multiplyScalar(scaleFactor);
-          } else if (luminance < 0.5) {
-            const scaleFactor = 1.3 + (0.5 - luminance) * 1.3;
-            originalEdgeColor = meshColor.clone().multiplyScalar(scaleFactor);
-          } else {
-            const scaleFactor = 0.7 - (luminance - 0.5) * 0.3;
-            originalEdgeColor = meshColor.clone().multiplyScalar(scaleFactor);
-          }
+          // Darker than the mesh, unless it is already too dark
+          const originalEdgeColor =
+            luminance <= 0.05
+              ? new THREE.Color(0.2, 0.2, 0.2)
+              : meshColor.clone().multiplyScalar(0.22);
 
           if (selectedNames.includes(el.name)) {
             this._selectedMeshes.push(el as any as BasicMesh);
@@ -1071,8 +1068,7 @@ export class MainView extends React.Component<IProps, IStates> {
       stencilFail: THREE.ReplaceStencilOp,
       stencilZFail: THREE.ReplaceStencilOp,
       stencilZPass: THREE.ReplaceStencilOp,
-      side: THREE.DoubleSide,
-      wireframe: this.state.wireframe
+      side: THREE.DoubleSide
     });
     this._clippingPlaneMesh = new THREE.Mesh(planeGeom, planeMat);
     this._clippingPlaneMesh.visible = this._clipSettings.enabled;
@@ -1082,6 +1078,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
     this._scene.add(this._clippingPlaneMesh);
     this._scene.add(this._meshGroup);
+    this._applyDisplayMode();
 
     if (this._loadingTimeout) {
       clearTimeout(this._loadingTimeout);
@@ -1146,7 +1143,7 @@ export class MainView extends React.Component<IProps, IStates> {
 
     const material = new THREE.MeshPhongMaterial({
       color: DEFAULT_MESH_COLOR,
-      wireframe: this.state.wireframe
+      wireframe: this._model.jcadSettings.displayMode === 'Wireframe'
     });
     const mesh = new THREE.Mesh(obj, material);
 
@@ -1324,8 +1321,6 @@ export class MainView extends React.Component<IProps, IStates> {
 
       if (!parentGroup.userData.jcObject.visible) {
         parentGroup.visible = false;
-        selectedMesh.material.opacity = 1;
-        selectedMesh.material.transparent = false;
       }
 
       const material = selectedMesh.material as THREE.Material & {
@@ -1367,7 +1362,6 @@ export class MainView extends React.Component<IProps, IStates> {
         if (material?.linewidth) {
           material.linewidth = SELECTED_LINEWIDTH;
         }
-        selectedMesh.material.wireframe = false;
       } else {
         // Highlight non-edges using a bounding box
         const parentGroup = this._meshGroup?.getObjectByName(selectedMesh.name)
@@ -1375,8 +1369,6 @@ export class MainView extends React.Component<IProps, IStates> {
 
         if (!parentGroup.userData.jcObject.visible) {
           parentGroup.visible = true;
-          selectedMesh.material.opacity = 0.5;
-          selectedMesh.material.transparent = true;
         }
 
         const boundingBox = parentGroup?.getObjectByName(
@@ -1389,6 +1381,7 @@ export class MainView extends React.Component<IProps, IStates> {
       }
     }
 
+    this._applyDisplayMode();
     this._updateTransformControls(selectedNames);
   }
 
@@ -1750,25 +1743,6 @@ export class MainView extends React.Component<IProps, IStates> {
       const splitSettings = change.newValue as SplitScreenSettings | undefined;
       this._updateSplit(!!splitSettings?.enabled);
     }
-    if (change.key === 'wireframe') {
-      const wireframeEnabled = change.newValue as boolean | undefined;
-
-      if (wireframeEnabled !== undefined) {
-        this.setState(
-          old => ({ ...old, wireframe: wireframeEnabled }),
-          () => {
-            if (this._meshGroup) {
-              this._meshGroup.traverse(child => {
-                if (child instanceof THREE.Mesh) {
-                  child.material.wireframe = wireframeEnabled;
-                  child.material.needsUpdate = true;
-                }
-              });
-            }
-          }
-        );
-      }
-    }
 
     if (change.key === 'transform') {
       const transformEnabled = change.newValue as boolean | undefined;
@@ -1791,6 +1765,48 @@ export class MainView extends React.Component<IProps, IStates> {
       if (turntableEnabled !== undefined) {
         this.setState(old => ({ ...old, turntableEnabled }));
       }
+    }
+  }
+
+  private _applyDisplayMode() {
+    const { displayMode } = this._model.jcadSettings;
+    const wireframe = displayMode === 'Wireframe';
+    const xray = displayMode === 'X-Ray';
+
+    if (this._clippingPlaneMesh) {
+      this._clippingPlaneMesh.material.wireframe = wireframe;
+    }
+
+    // The two sides of the split view can share materials, so the main one goes last
+    for (const root of [this._sceneL, this._meshGroup]) {
+      root?.traverse(child => {
+        if (!(child instanceof THREE.Mesh)) {
+          return;
+        }
+        const { material, parent } = child;
+
+        if (child.userData.type === 'edge') {
+          material.visible =
+            displayMode !== 'Shaded' ||
+            !parent?.userData.hasFaces ||
+            this._selectedMeshes.includes(child);
+          return;
+        }
+
+        material.wireframe = wireframe;
+
+        if (child.userData.type === 'shape') {
+          const { visible } = parent!.userData.jcObject;
+          const transparent = xray || !visible;
+
+          material.needsUpdate = material.transparent !== transparent;
+          material.setValues({
+            opacity: xray ? 0.25 : visible ? 1 : 0.5,
+            transparent,
+            depthWrite: !xray
+          });
+        }
+      });
     }
   }
 
@@ -2312,6 +2328,8 @@ export class MainView extends React.Component<IProps, IStates> {
           </div>
         )}
 
+        <DisplayModePicker model={this._model} />
+
         <div
           id={'split-label-left'}
           style={{
@@ -2327,7 +2345,7 @@ export class MainView extends React.Component<IProps, IStates> {
           id={'split-label-right'}
           style={{
             position: 'absolute',
-            top: '10px',
+            top: '40px',
             right: '10px',
             display: 'none'
           }}
@@ -2359,7 +2377,10 @@ export class MainView extends React.Component<IProps, IStates> {
   private _explodedViewLinesHelperGroup: THREE.Group | null = null; // The list of line helpers for the exploded view
   private _clipSettings: ClipSettings = { enabled: false, showClipPlane: true };
   private _clippingPlaneMeshControl: BasicMesh; // Plane mesh using for controlling the clip plane in the UI
-  private _clippingPlaneMesh: THREE.Mesh | null = null; // Plane mesh used for "filling the gaps"
+  private _clippingPlaneMesh: THREE.Mesh<
+    THREE.PlaneGeometry,
+    THREE.MeshPhongMaterial
+  > | null = null; // Plane mesh used for "filling the gaps"
   private _clippingPlane = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0); // Mathematical object for clipping computation
   private _clippingPlanes = [this._clippingPlane];
   private _edgeMaterials: any[] = [];
@@ -2367,7 +2388,7 @@ export class MainView extends React.Component<IProps, IStates> {
   private _currentSelection: { [key: string]: ISelection } | null = null;
 
   private _scene: THREE.Scene; // Threejs scene
-  private _ambientLight: THREE.AmbientLight;
+  private _ambientLight: THREE.HemisphereLight;
   private _camera: THREE.PerspectiveCamera | THREE.OrthographicCamera; // Threejs camera
   private _cameraLight: THREE.PointLight;
   private _raycaster = new THREE.Raycaster();

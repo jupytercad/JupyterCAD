@@ -1,0 +1,6 @@
+<svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <path class="jp-icon3" stroke="#616161" stroke-width="2" d="M12 2 21 7V17L12 22 3 17V7Z" />
+    <path class="jp-icon3" stroke="#616161" stroke-width="1.2" d="M3 7 12 12 21 7M12 12V22M12 2V12M3 17 12 12 21 17" />
+  </g>
+</svg>

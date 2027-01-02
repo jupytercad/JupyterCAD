@@ -235,14 +235,6 @@ export class JupyterCadPanel extends SplitPanel {
     this._view.delete('axes');
   }
 
-  get wireframe(): boolean {
-    return this._view.get('wireframe') as boolean;
-  }
-
-  set wireframe(value: boolean) {
-    this._view.set('wireframe', value);
-  }
-
   get transform(): boolean {
     return this._view.get('transform') as boolean;
   }

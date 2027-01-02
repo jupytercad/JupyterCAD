@@ -12,7 +12,7 @@ import { IJCadObject } from '@jupytercad/schema';
 
 import { getCSSVariableColor } from '../tools';
 
-export const DEFAULT_LINEWIDTH = 2;
+export const DEFAULT_LINEWIDTH = 1.25;
 export const SELECTED_LINEWIDTH = 6;
 
 // Apply the BVH extension
@@ -169,15 +169,13 @@ export function buildShape(options: {
   data: IParsedShape;
   clippingPlanes: THREE.Plane[];
   isSolid: boolean;
-  isWireframe: boolean;
   objColor?: THREE.Color | string | number;
 }): {
   meshGroup: IMeshGroup;
   mainMesh: THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
   edgesMeshes: LineSegments2[];
 } | null {
-  const { objName, data, isSolid, isWireframe, clippingPlanes, objColor } =
-    options;
+  const { objName, data, isSolid, clippingPlanes, objColor } = options;
   const { faceList, edgeList, jcObject } = data;
 
   const vertices: Array<number> = [];
@@ -230,10 +228,9 @@ export function buildShape(options: {
   // it's too bad Three.js does not easily allow setting uniforms independently per-mesh
   const material = new THREE.MeshStandardMaterial({
     color: new THREE.Color(color),
-    wireframe: isWireframe,
     flatShading: false,
     clippingPlanes,
-    metalness: 0.5,
+    metalness: 0,
     roughness: 0.5
   });
 
@@ -255,6 +252,7 @@ export function buildShape(options: {
   meshGroup.visible = visible;
   meshGroup.userData = {
     jcObject,
+    hasFaces: faceList.length > 0,
     type: 'shape'
   };
 
@@ -331,6 +329,7 @@ export function buildShape(options: {
     edgeGeometry.setPositions(transformedVertices);
     const edgesMesh = new LineSegments2(edgeGeometry, edgeMaterial);
     edgesMesh.name = `edge-${objName}-${edgeIdx}`;
+    edgesMesh.visible = !edge.seam;
     edgesMesh.userData = {
       type: 'edge',
       edgeIndex: edgeIdx,

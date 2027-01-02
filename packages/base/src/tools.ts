@@ -1,3 +1,4 @@
+import { DisplayMode } from '@jupytercad/schema';
 import { URLExt } from '@jupyterlab/coreutils';
 import { ServerConnection } from '@jupyterlab/services';
 import { LabIcon } from '@jupyterlab/ui-components';
@@ -24,6 +25,9 @@ import clippingIconStr from '../style/icon/clipPlane.svg';
 import chamferIconStr from '../style/icon/chamfer.svg';
 import filletIconStr from '../style/icon/fillet.svg';
 import wireframeIconStr from '../style/icon/wireframe.svg';
+import shadedIconStr from '../style/icon/shaded.svg';
+import shadedEdgesIconStr from '../style/icon/shaded-edges.svg';
+import xrayIconStr from '../style/icon/xray.svg';
 import chevronRightStr from '../style/icon/chevron-right.svg';
 import pencilSolidStr from '../style/icon/pencil-solid.svg';
 import videoSolidStr from '../style/icon/video-solid.svg';
@@ -146,6 +150,28 @@ export const wireframeIcon = new LabIcon({
   name: 'jupytercad:wireframe-icon',
   svgstr: wireframeIconStr
 });
+
+export const shadedIcon = new LabIcon({
+  name: 'jupytercad:shaded-icon',
+  svgstr: shadedIconStr
+});
+
+export const shadedEdgesIcon = new LabIcon({
+  name: 'jupytercad:shaded-edges-icon',
+  svgstr: shadedEdgesIconStr
+});
+
+export const xrayIcon = new LabIcon({
+  name: 'jupytercad:xray-icon',
+  svgstr: xrayIconStr
+});
+
+export const DISPLAY_MODE_ICONS: { [key in DisplayMode]: LabIcon } = {
+  'Shaded with edges': shadedEdgesIcon,
+  Shaded: shadedIcon,
+  'X-Ray': xrayIcon,
+  Wireframe: wireframeIcon
+};
 
 export const chevronRightIcon = new LabIcon({
   name: 'jupytercad:chevron-right-icon',

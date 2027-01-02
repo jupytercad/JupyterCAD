@@ -231,6 +231,7 @@ export interface IFace {
 export interface IEdge {
   vertexCoord: number[];
   numberOfCoords: number;
+  seam?: boolean;
 }
 export interface IParsedShape {
   jcObject: IJCadObject;
@@ -427,7 +428,11 @@ export interface IJCadExternalCommandRegistry {
   registerCommand(command: IJCadExternalCommand): void;
 }
 
+export type DisplayMode =
+  'Shaded with edges' | 'Shaded' | 'X-Ray' | 'Wireframe';
+
 export interface IJCadSettings {
   showAxesHelper: boolean;
   cameraType: 'Perspective' | 'Orthographic';
+  displayMode: DisplayMode;
 }
