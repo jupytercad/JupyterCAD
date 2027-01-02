@@ -546,9 +546,9 @@ class CadDocument(CommWidget):
         :param name: The name that will be used for the object in the document.
         :param radius1: The outer radius of the torus.
         :param radius2: The inner radius of the torus.
-        :param angle1: The start angle of the torus ring segment in degrees (-180 to 180).
-        :param angle2: The end angle of the torus ring segment in degrees (-180 to 180).
-        :param angle3: The angular span of the tube cross-section in degrees (0 to 360).
+        :param angle1: The start angle of the tube cross-section in degrees (-180 to 180).
+        :param angle2: The end angle of the tube cross-section in degrees (-180 to 180).
+        :param angle3: The sweep angle around the main axis in degrees (0 to 360).
         :param color: The color of the torus in hex format (e.g., "#FF5733") or RGB float list.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.

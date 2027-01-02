@@ -19,19 +19,19 @@
       "type": "number",
       "minimum": -180,
       "maximum": 180,
-      "description": "Start angle of the torus ring segment in degrees (-180 to 180)"
+      "description": "Start angle of the tube cross-section in degrees (-180 to 180)"
     },
     "Angle2": {
       "type": "number",
       "minimum": -180,
       "maximum": 180,
-      "description": "End angle of the torus ring segment in degrees (-180 to 180)"
+      "description": "End angle of the tube cross-section in degrees (-180 to 180)"
     },
     "Angle3": {
       "type": "number",
       "minimum": 0,
       "maximum": 360,
-      "description": "Angular span of the tube cross-section in degrees (0 to 360)"
+      "description": "Sweep angle around the main axis in degrees (0 to 360)"
     },
     "Color": {
       "type": "string",

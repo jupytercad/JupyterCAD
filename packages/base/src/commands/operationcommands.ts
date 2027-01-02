@@ -389,7 +389,7 @@ export function addShapeCreationCommands(options: {
                 maximum: 180,
                 default: -180,
                 description:
-                  'The start angle of the torus ring segment in degrees (defines the beginning of the sweep around the main axis).'
+                  'The start angle of the tube cross-section in degrees (-180 to 180).'
               },
               Angle2: {
                 type: 'number',
@@ -397,7 +397,7 @@ export function addShapeCreationCommands(options: {
                 maximum: 180,
                 default: 180,
                 description:
-                  'The end angle of the torus ring segment in degrees (defines the end of the sweep around the main axis).'
+                  'The end angle of the tube cross-section in degrees (-180 to 180).'
               },
               Angle3: {
                 type: 'number',
@@ -405,7 +405,7 @@ export function addShapeCreationCommands(options: {
                 maximum: 360,
                 default: 360,
                 description:
-                  'The angular span of the tube cross-section in degrees (360 = full tube, < 360 = partial tube).'
+                  'The sweep angle around the main axis in degrees (360 = full ring, < 360 = ring segment).'
               },
               Color: {
                 type: 'string',

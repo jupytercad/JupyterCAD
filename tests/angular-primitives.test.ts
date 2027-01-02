@@ -101,7 +101,7 @@ describe('sphere angle constraints', () => {
       { Angle3: Number.NaN }
     ];
     for (const parameters of invalidParameters) {
-      expect(sphere(parameters)).toBeUndefined();
+      expect(() => sphere(parameters)).toThrow();
     }
   });
 });
@@ -132,7 +132,7 @@ describe('torus angle constraints', () => {
       { Angle3: Number.NaN }
     ];
     for (const parameters of invalidParameters) {
-      expect(torus(parameters)).toBeUndefined();
+      expect(() => torus(parameters)).toThrow();
     }
   });
 });

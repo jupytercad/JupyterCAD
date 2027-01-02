@@ -18,7 +18,7 @@ export function _Sphere(
     Angle3 < 0 ||
     Angle3 > 360
   ) {
-    return;
+    throw new Error('Sphere angles are out of range');
   }
 
   const oc = getOcc();
