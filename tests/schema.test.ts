@@ -96,3 +96,27 @@ describe('sphere and torus angle schemas', () => {
     expect(validateTorus(torus(-180, 180, 0))).toBe(true);
   });
 });
+
+describe('extrusion schema', () => {
+  it('keeps Reversed and Symmetric optional with false defaults', () => {
+    const extrusion = (forms as any)['Part::Extrusion'];
+    expect(extrusion.required).not.toContain('Reversed');
+    expect(extrusion.required).not.toContain('Symmetric');
+    expect(extrusion.properties.Reversed.default).toBe(false);
+    expect(extrusion.properties.Symmetric.default).toBe(false);
+
+    const validate = new Ajv({ strict: false }).compile(extrusion);
+    const parameters = {
+      Base: 'sketch',
+      Dir: [0, 0, 1],
+      LengthFwd: 10,
+      LengthRev: 0,
+      Solid: true,
+      Placement: placement
+    };
+    expect(validate(parameters)).toBe(true);
+    expect(validate({ ...parameters, Reversed: true, Symmetric: true })).toBe(
+      true
+    );
+  });
+});

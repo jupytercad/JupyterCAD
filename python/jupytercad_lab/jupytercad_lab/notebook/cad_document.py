@@ -778,6 +778,8 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        reversed: bool = False,
+        symmetric: bool = False,
     ) -> CadDocument:
         """
         Apply an extrusion operation on an object.
@@ -785,14 +787,16 @@ class CadDocument(CommWidget):
 
         :param name: The name that will be used for the object in the document.
         :param shape: The input object used for the extrusion. Can be the name of the object or its index in the objects list.
-        :param direction: The direction of the extrusion.
-        :param length_fwd: The length of the extrusion.
-        :param length_rev: The length of the extrusion in the reverse direction.
+        :param direction: The direction of the extrusion. It is normalized; its magnitude is used when both lengths are zero.
+        :param length_fwd: The length of the extrusion. When symmetric is True, this is the total length in both directions.
+        :param length_rev: The additional length in the reverse direction. Ignored when symmetric is True.
         :param solid: Whether to create a solid or a shell.
         :param color: The color in hex format (e.g., "#FF5733") or RGB float list. Defaults to the base object's color if None.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
         :param rotation_angle: The shape rotation angle, in degrees.
+        :param reversed: Whether to swap the direction of extrusion.
+        :param symmetric: Whether to extrude in both directions to a total of length_fwd, ignoring length_rev.
         :return: The document itself.
         """
         shape = self._get_operand(shape)
@@ -809,6 +813,8 @@ class CadDocument(CommWidget):
                 "LengthFwd": length_fwd,
                 "LengthRev": length_rev,
                 "Solid": solid,
+                "Reversed": reversed,
+                "Symmetric": symmetric,
                 "Color": color,
                 "Placement": {
                     "Position": position,
