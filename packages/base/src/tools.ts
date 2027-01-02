@@ -16,6 +16,7 @@ import extrusionIconStr from '../style/icon/extrusion.svg';
 import intersectionIconStr from '../style/icon/intersection.svg';
 import explodedIconStr from '../style/icon/exploded.svg';
 import minimizeIconStr from '../style/icon/minimize.svg';
+import prismIconStr from '../style/icon/prism.svg';
 import sphereIconStr from '../style/icon/sphere.svg';
 import tubeIconStr from '../style/icon/tube.svg';
 import torusIconStr from '../style/icon/torus.svg';
@@ -71,6 +72,11 @@ export const boxIcon = new LabIcon({
 export const coneIcon = new LabIcon({
   name: 'jupytercad:cone-icon',
   svgstr: coneIconStr
+});
+
+export const prismIcon = new LabIcon({
+  name: 'jupytercad:prism-icon',
+  svgstr: prismIconStr
 });
 
 export const sphereIcon = new LabIcon({

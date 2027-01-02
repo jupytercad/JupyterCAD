@@ -12,7 +12,8 @@ import { OccParser } from './occparser';
 import { IOperatorArg, IOperatorFuncOutput } from './types';
 
 function buildModel(
-  model: IJCadContent
+  model: IJCadContent,
+  raiseOnFailure = false
 ): { shapeData: IOperatorFuncOutput; jcObject: IJCadObject }[] {
   const outputModel: {
     shapeData: IOperatorFuncOutput;
@@ -29,7 +30,15 @@ function buildModel(
     let shapeData: IOperatorFuncOutput | undefined = undefined;
 
     if (shapeFactory[shape]) {
-      shapeData = shapeFactory[shape]?.(parameters as IOperatorArg, model);
+      try {
+        shapeData = shapeFactory[shape]?.(parameters as IOperatorArg, model);
+      } catch (e) {
+        if (raiseOnFailure) {
+          throw e;
+        }
+        console.error(`Failed to build ${object.name}:`, e);
+        return;
+      }
     } else if (parameters['Shape']) {
       // Creating occ shape from brep file.
       const type = parameters['Type'] ?? 'brep';
@@ -77,7 +86,7 @@ function loadFile(
   raiseOnFailure = false
 ): IDict | null {
   const { content } = payload;
-  const outputModel = buildModel(content);
+  const outputModel = buildModel(content, raiseOnFailure);
 
   const parser = new OccParser(outputModel);
   const result = parser.execute(raiseOnFailure);

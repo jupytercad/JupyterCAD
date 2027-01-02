@@ -12,6 +12,7 @@ import {
   IIntersection,
   IJCadContent,
   IPostOperator,
+  IPrism,
   IShapeMetadata,
   ISketchObject,
   ISphere,
@@ -66,6 +67,7 @@ export type IAllOperatorFunc =
   | IOperatorFunc<IAny>
   | IOperatorFunc<IBox>
   | IOperatorFunc<ICylinder>
+  | IOperatorFunc<IPrism>
   | IOperatorFunc<ITube>
   | IOperatorFunc<ISphere>
   | IOperatorFunc<ICone>
@@ -82,6 +84,7 @@ export type IAllOperatorFunc =
 export type IOperatorArg = IAny &
   IBox &
   ICylinder &
+  IPrism &
   ITube &
   ISphere &
   ICone &

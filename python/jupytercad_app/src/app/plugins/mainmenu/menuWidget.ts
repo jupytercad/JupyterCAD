@@ -91,6 +91,10 @@ export class MainMenu extends MenuBar {
     });
     shapeMenu.addItem({
       type: 'command',
+      command: CommandIDs.newPrism
+    });
+    shapeMenu.addItem({
+      type: 'command',
       command: CommandIDs.newTube
     });
     shapeMenu.addItem({

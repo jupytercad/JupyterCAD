@@ -152,6 +152,21 @@ export const PARTS = {
       };
     }
   },
+  prism: {
+    title: 'Prism parameters',
+    shape: 'Part::Prism',
+    default: (model: IJupyterCadModel) => {
+      return {
+        Name: newName('Prism', model),
+        Polygon: 6,
+        Circumradius: 2,
+        Height: 10,
+        FirstAngle: 0,
+        SecondAngle: 0,
+        Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
+      };
+    }
+  },
   tube: {
     title: 'Tube parameters',
     shape: 'Part::Tube',
