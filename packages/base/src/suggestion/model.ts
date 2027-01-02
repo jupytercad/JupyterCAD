@@ -127,7 +127,7 @@ export class SuggestionModel {
           description: JSON.stringify(meta)
         });
         if (res) {
-          this.checkoutFork(res.fork_roomid);
+          await this.checkoutFork(res.fork_roomid);
         }
         return res;
       } catch (e) {
