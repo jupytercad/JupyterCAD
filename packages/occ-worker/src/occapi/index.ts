@@ -9,6 +9,7 @@ import {
   IExtrusion,
   IFuse,
   IIntersection,
+  IPrism,
   ISketchObject,
   ISphere,
   ITorus
@@ -28,6 +29,7 @@ import { _Intersection } from './intersection';
 import { _loadObjectFile } from './loadObjectFile';
 import { operatorCache } from './operatorCache';
 import { _PostOperator } from './postOperator';
+import { _Prism } from './prism';
 import { _SketchObject } from './sketchObject';
 import { _Sphere } from './sphere';
 import { _Torus } from './torus';
@@ -36,6 +38,8 @@ export const Any = operatorCache<IAny>('Part::Any', _Any);
 export const Box = operatorCache<IBox>('Part::Box', _Box);
 
 export const Cylinder = operatorCache<ICylinder>('Part::Cylinder', _Cylinder);
+
+export const Prism = operatorCache<IPrism>('Part::Prism', _Prism);
 
 export const Sphere = operatorCache<ISphere>('Part::Sphere', _Sphere);
 
@@ -77,6 +81,7 @@ export function initShapesFactory() {
   setShapesFactory('Part::Any', Any);
   setShapesFactory('Part::Box', Box);
   setShapesFactory('Part::Cylinder', Cylinder);
+  setShapesFactory('Part::Prism', Prism);
   setShapesFactory('Part::Sphere', Sphere);
   setShapesFactory('Part::Cone', Cone);
   setShapesFactory('Part::Torus', Torus);

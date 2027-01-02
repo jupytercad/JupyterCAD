@@ -5,7 +5,9 @@ import { afterAll, beforeAll, describe, expect, it } from '@jest/globals';
 import { _Box } from '../packages/occ-worker/src/occapi/box';
 import { _Chamfer } from '../packages/occ-worker/src/occapi/chamfer';
 import { setShapesFactory } from '../packages/occ-worker/src/occapi/common';
+import { _Extrude } from '../packages/occ-worker/src/occapi/extrude';
 import { _Fillet } from '../packages/occ-worker/src/occapi/fillet';
+import { _SketchObject } from '../packages/occ-worker/src/occapi/sketchObject';
 
 const root = resolve(__dirname, '..');
 const placement = { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 };
@@ -22,6 +24,33 @@ const content = {
       visible: true,
       shape: 'Part::Box',
       parameters: boxParameters
+    }
+  ]
+};
+const sketchParameters = {
+  AttachmentOffset: placement,
+  Geometry: [
+    {
+      TypeId: 'Part::GeomCircle',
+      CenterX: 0,
+      CenterY: 0,
+      CenterZ: 0,
+      NormalX: 0,
+      NormalY: 0,
+      NormalZ: 1,
+      AngleXU: 0,
+      Radius: 2
+    }
+  ],
+  Placement: placement
+};
+const extrusionContent = {
+  objects: [
+    {
+      name: 'sketch',
+      visible: true,
+      shape: 'Sketcher::SketchObject',
+      parameters: sketchParameters
     }
   ]
 };
@@ -44,6 +73,12 @@ beforeAll(async () => {
   (globalThis as any).occ = oc;
   setShapesFactory('Part::Box', ((args: any, jcadContent: any) => ({
     occShape: _Box(args, jcadContent)
+  })) as any);
+  setShapesFactory('Sketcher::SketchObject', ((
+    args: any,
+    jcadContent: any
+  ) => ({
+    occShape: _SketchObject(args, jcadContent)
   })) as any);
 });
 
@@ -127,6 +162,38 @@ function directChamfer(
   }
   builder.Build(new oc.Message_ProgressRange_1());
   return builder.Shape();
+}
+
+function extrude(options: Record<string, unknown> = {}): any {
+  return _Extrude(
+    {
+      Base: 'sketch',
+      Dir: [0, 0, 1],
+      LengthFwd: 3,
+      LengthRev: 0,
+      Solid: true,
+      Placement: placement,
+      ...options
+    } as any,
+    extrusionContent as any
+  );
+}
+
+function expectCylinder(
+  shape: any,
+  expectedZMin: number,
+  expectedZMax: number
+): void {
+  expect(shape).toBeDefined();
+  const height = expectedZMax - expectedZMin;
+  expectClose(volume(shape), Math.PI * 4 * height);
+
+  const properties = new oc.GProp_GProps_1();
+  oc.BRepGProp.VolumeProperties_1(shape, properties, false, false, false);
+  const center = properties.CentreOfMass();
+  expectClose(center.X(), 0);
+  expectClose(center.Y(), 0);
+  expectClose(center.Z(), (expectedZMin + expectedZMax) * 0.5);
 }
 
 describe('per-edge fillet and chamfer workers', () => {
@@ -213,5 +280,73 @@ describe('per-edge fillet and chamfer workers', () => {
 
     expectClose(volume(actual), volume(reference));
     expectClose(area(actual), area(reference));
+  });
+});
+
+describe('FreeCAD extrusion semantics', () => {
+  it('normalizes Dir for explicit lengths and defaults omitted flags to false', () => {
+    const legacy = extrude({
+      Dir: [0, 0, 2],
+      LengthFwd: 4,
+      LengthRev: 1
+    });
+    const explicitFalse = extrude({
+      Dir: [0, 0, 2],
+      LengthFwd: 4,
+      LengthRev: 1,
+      Reversed: false,
+      Symmetric: false
+    });
+
+    expectCylinder(legacy, -1, 4);
+    expectClose(volume(legacy), volume(explicitFalse));
+  });
+
+  it('uses the Dir magnitude when both lengths are zero', () => {
+    expectCylinder(
+      extrude({ Dir: [0, 0, 4], LengthFwd: 0, LengthRev: 0 }),
+      0,
+      4
+    );
+  });
+
+  it('reverses the normalized extrusion direction', () => {
+    expectCylinder(
+      extrude({ Dir: [0, 0, 2], LengthFwd: 3, Reversed: true }),
+      -3,
+      0
+    );
+  });
+
+  it('extrudes symmetrically and ignores LengthRev', () => {
+    expectCylinder(
+      extrude({
+        Dir: [0, 0, 2],
+        LengthFwd: 6,
+        LengthRev: 99,
+        Symmetric: true
+      }),
+      -3,
+      3
+    );
+  });
+
+  it('combines the Dir magnitude fallback with Symmetric', () => {
+    expectCylinder(
+      extrude({
+        Dir: [0, 0, 4],
+        LengthFwd: 0,
+        LengthRev: 0,
+        Symmetric: true
+      }),
+      -2,
+      2
+    );
+  });
+
+  it('rejects zero directions and zero total lengths', () => {
+    expect(() => extrude({ Dir: [0, 0, 0] })).toThrow();
+    expect(() => extrude({ Dir: [0, 0, Number.NaN] })).toThrow();
+    expect(() => extrude({ LengthFwd: 1, LengthRev: -1 })).toThrow();
   });
 });
