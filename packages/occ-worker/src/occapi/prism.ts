@@ -24,7 +24,7 @@ export function _Prism(
     !Number.isFinite(SecondAngle) ||
     Math.abs(SecondAngle) > MAX_SKEW_ANGLE
   ) {
-    return;
+    throw new Error('Invalid prism parameters');
   }
 
   const oc = getOcc();
@@ -46,17 +46,17 @@ export function _Prism(
       )
     );
     if (!edge.IsDone()) {
-      return;
+      throw new Error('Failed to build the prism base edges');
     }
     wire.Add_1(edge.Edge());
     if (!wire.IsDone()) {
-      return;
+      throw new Error('Failed to build the prism base wire');
     }
   }
 
   const face = new oc.BRepBuilderAPI_MakeFace_15(wire.Wire(), true);
   if (!face.IsDone()) {
-    return;
+    throw new Error('Failed to build the prism base face');
   }
 
   const prism = new oc.BRepPrimAPI_MakePrism_1(
@@ -70,7 +70,7 @@ export function _Prism(
     true
   );
   if (!prism.IsDone()) {
-    return;
+    throw new Error('Failed to build the prism');
   }
 
   return setShapePlacement(prism.Shape(), Placement);

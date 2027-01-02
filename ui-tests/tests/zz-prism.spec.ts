@@ -55,11 +55,11 @@ test('Should create a prism with the default parameters', async ({ page }) => {
 });
 
 test('Should skew a prism in both local axis directions', async ({ page }) => {
-  await page.evaluate(() => {
+  await page.evaluate(async () => {
     const widget = window.jupyterapp.shell.currentWidget as any;
-    widget.model.sharedModel.addObject({
-      name: 'SkewedPrism',
-      shape: 'Part::Prism',
+    await window.jupyterapp.commands.execute('jupytercad:newPrismWithParams', {
+      filePath: widget.model.filePath,
+      Name: 'SkewedPrism',
       parameters: {
         Polygon: 4,
         Circumradius: 1,
@@ -68,8 +68,7 @@ test('Should skew a prism in both local axis directions', async ({ page }) => {
         SecondAngle: 45,
         Color: '#808080',
         Placement: { Position: [0, 0, 0], Axis: [0, 0, 1], Angle: 0 }
-      },
-      visible: true
+      }
     });
   });
 
