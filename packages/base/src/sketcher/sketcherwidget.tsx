@@ -1,5 +1,6 @@
 import { ToolbarButtonComponent, closeIcon } from '@jupyterlab/ui-components';
 import * as React from 'react';
+import { getCSSVariableColor } from '../tools';
 import {
   distance,
   drawCircle,
@@ -267,7 +268,7 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     panZoom.apply();
 
     ctx.lineWidth = 0.5;
-    ctx.strokeStyle = '#ccc';
+    ctx.strokeStyle = getCSSVariableColor('--jp-border-color1');
     ctx.beginPath();
     for (let i = 0; i < size; i += gridScale) {
       ctx.moveTo(x + i, y);
@@ -289,7 +290,7 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     const center = panZoom.toScreen({ x: 0, y: 0 });
 
     ctx.lineWidth = 1;
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = getCSSVariableColor('--jp-ui-font-color1');
 
     ctx.beginPath();
     ctx.moveTo(center.x, center.y);
@@ -313,7 +314,7 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     panZoom.apply();
 
     ctx.lineWidth = 0.5;
-    ctx.strokeStyle = '#000';
+    ctx.strokeStyle = getCSSVariableColor('--jp-ui-font-color1');
     ctx.beginPath();
     ctx.moveTo(worldCoord.x - (2 / panZoom.scale) * canvas.width, worldCoord.y);
     ctx.lineTo(worldCoord.x + (2 / panZoom.scale) * canvas.width, worldCoord.y);
@@ -340,15 +341,16 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
     }
     const { model } = this.props;
     const panZoom = this._panZoom;
+    const shapeColor = getCSSVariableColor('--jp-brand-color1');
     model.points.forEach((val, key) => {
       const newScreenPos = panZoom.toScreen(val.position);
-      const color = val.option?.color;
+      const color = val.option?.color ?? shapeColor;
       drawPoint(ctx, newScreenPos, color);
     });
     model.lines.forEach(val => {
       const screenStart = panZoom.toScreen(val.start);
       const screenEnd = panZoom.toScreen(val.end);
-      drawLine(ctx, screenStart, screenEnd, 'blue', 1);
+      drawLine(ctx, screenStart, screenEnd, shapeColor, 1);
     });
 
     model.circles.forEach(val => {
@@ -357,7 +359,7 @@ export class SketcherReactWidget extends React.Component<IProps, IState> {
       const screenCenter = panZoom.toScreen(center);
       const screenTest = panZoom.toScreen(testRadius);
       const radius = distance(screenCenter, screenTest);
-      drawCircle(ctx, screenCenter, radius, 'blue', 1);
+      drawCircle(ctx, screenCenter, radius, shapeColor, 1);
     });
   };
 

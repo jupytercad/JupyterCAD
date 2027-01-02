@@ -26,11 +26,20 @@ from jupytercad_core.schema import (
     ShapeMetadata,
 )
 from jupytercad_core.schema.interfaces import geomCircle, geomLineSegment
+from jupytercad_core.schema.normalize import normalize_jcad_content
 from pycrdt import Array, Doc, Map, Text
 from pydantic import BaseModel
 from ypywidgets.comm import CommWidget
 
 logger = logging.getLogger(__file__)
+
+EdgeSpec = int | dict[str, float]
+EdgeInput = EdgeSpec | list[EdgeSpec] | tuple[EdgeSpec, ...]
+
+
+def _edge_list(edge: EdgeInput) -> list[EdgeSpec]:
+    """Convert scalar and sequence inputs to the schema's Edge array."""
+    return list(edge) if isinstance(edge, (list, tuple)) else [edge]
 
 
 class CadDocument(CommWidget):
@@ -76,7 +85,7 @@ class CadDocument(CommWidget):
         """
         instance = cls()
         with open(path, "r") as f:
-            jcad_content = json.load(f)
+            jcad_content = normalize_jcad_content(json.load(f))
 
         instance.ydoc["objects"] = instance._objects_array = Array(
             [Map(obj) for obj in jcad_content.get("objects", [])]
@@ -181,6 +190,19 @@ class CadDocument(CommWidget):
     def add_object(self, new_object: PythonJcadObject) -> CadDocument:
         if self._objects_array is not None and not self.check_exist(new_object.name):
             obj_dict = json.loads(new_object.model_dump_json(by_alias=True))
+            parameters = obj_dict.get("parameters", {})
+            edges = parameters.get("Edge")
+            if isinstance(edges, list):
+                # Optional per-edge values must be absent rather than null to
+                # match the JSON schema. Preserve all other serialization.
+                parameters["Edge"] = [
+                    (
+                        {key: value for key, value in item.items() if value is not None}
+                        if isinstance(item, dict)
+                        else item
+                    )
+                    for item in edges
+                ]
             obj_dict["visible"] = True
             parameters = obj_dict["parameters"]
             dependencies = [
@@ -424,6 +446,8 @@ class CadDocument(CommWidget):
         position: list[float] = [0, 0, 0],
         rotation_axis: list[float] = [0, 0, 1],
         rotation_angle: float = 0,
+        first_angle: float = 0,
+        second_angle: float = 0,
     ) -> CadDocument:
         """
         Add a cylinder to the document.
@@ -432,6 +456,8 @@ class CadDocument(CommWidget):
         :param radius: The radius of the cylinder.
         :param height: The height of the cylinder.
         :param angle: The revolution angle of the cylinder (0: no cylinder, 180: half cylinder, 360: full cylinder).
+        :param first_angle: The skew angle in the first direction, in degrees (-89.99999 to 89.99999).
+        :param second_angle: The skew angle in the second direction, in degrees (-89.99999 to 89.99999).
         :param color: The color of the cylinder in hex format (e.g., "#FF5733") or RGB float list.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
@@ -445,6 +471,8 @@ class CadDocument(CommWidget):
                 "Radius": radius,
                 "Height": height,
                 "Angle": angle,
+                "FirstAngle": first_angle,
+                "SecondAngle": second_angle,
                 "Color": color,
                 "Placement": {
                     "Position": position,
@@ -796,7 +824,7 @@ class CadDocument(CommWidget):
         self,
         name: str = "",
         shape: str | int = None,
-        edge: int = 0,
+        edge: EdgeInput = 0,
         dist: float = 0.1,
         color: str | None = None,
         position: list[float] = [0, 0, 0],
@@ -809,8 +837,8 @@ class CadDocument(CommWidget):
 
         :param name: The name that will be used for the object in the document.
         :param shape: The input object used for the chamfer. Can be the name of the object or its index in the objects list.
-        :param edge: The edge index where to apply chamfer.
-        :param dist: The distance of the chamfer.
+        :param edge: An edge index, a per-edge dictionary, or a list/tuple mixing indices and dictionaries. Dictionaries accept ``index``, ``d1``, ``d2``, and ``face``.
+        :param dist: The default distance for entries without their own ``d1``.
         :param color: The color in hex format (e.g., "#FF5733") or RGB float list. Defaults to the base object's color if None.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
@@ -828,7 +856,7 @@ class CadDocument(CommWidget):
             "name": name if name else self._new_name("Chamfer"),
             "parameters": {
                 "Base": shape,
-                "Edge": edge,
+                "Edge": _edge_list(edge),
                 "Dist": dist,
                 "Color": color,
                 "Placement": {
@@ -845,7 +873,7 @@ class CadDocument(CommWidget):
         self,
         name: str = "",
         shape: str | int = None,
-        edge: int = 0,
+        edge: EdgeInput = 0,
         radius: float = 0.1,
         color: str | None = None,
         position: list[float] = [0, 0, 0],
@@ -858,8 +886,8 @@ class CadDocument(CommWidget):
 
         :param name: The name that will be used for the object in the document.
         :param shape: The input object used for the fillet. Can be the name of the object or its index in the objects list.
-        :param edge: The edge index where to apply fillet.
-        :param radius: The radius of the fillet.
+        :param edge: An edge index, a per-edge dictionary, or a list/tuple mixing indices and dictionaries. Dictionaries accept ``index``, ``r1``, and ``r2``.
+        :param radius: The default radius for entries without their own ``r1``.
         :param color: The color in hex format (e.g., "#FF5733") or RGB float list. Defaults to the base object's color if None.
         :param position: The shape 3D position.
         :param rotation_axis: The 3D axis used for the rotation.
@@ -877,7 +905,7 @@ class CadDocument(CommWidget):
             "name": name if name else self._new_name("Fillet"),
             "parameters": {
                 "Base": shape,
-                "Edge": edge,
+                "Edge": _edge_list(edge),
                 "Radius": radius,
                 "Color": color,
                 "Placement": {
@@ -1034,6 +1062,8 @@ class ObjectFactoryManager(metaclass=SingletonMeta):
             args = {}
             params = data["parameters"]
             for field_name, field in Model.model_fields.items():
+                # Generated models may use Python-safe field names (for
+                # example Type_1) while retaining the JSON name as its alias.
                 key = field.alias or field_name
                 if key in params:
                     args[key] = params[key]
