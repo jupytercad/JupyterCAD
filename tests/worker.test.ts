@@ -345,8 +345,8 @@ describe('FreeCAD extrusion semantics', () => {
   });
 
   it('rejects zero directions and zero total lengths', () => {
-    expect(extrude({ Dir: [0, 0, 0] })).toBeUndefined();
-    expect(extrude({ Dir: [0, 0, Number.NaN] })).toBeUndefined();
-    expect(extrude({ LengthFwd: 1, LengthRev: -1 })).toBeUndefined();
+    expect(() => extrude({ Dir: [0, 0, 0] })).toThrow();
+    expect(() => extrude({ Dir: [0, 0, Number.NaN] })).toThrow();
+    expect(() => extrude({ LengthFwd: 1, LengthRev: -1 })).toThrow();
   });
 });

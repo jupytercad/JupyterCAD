@@ -45,7 +45,7 @@ export function _Extrude(
       !Number.isFinite(LengthFwd) ||
       !Number.isFinite(LengthRev)
     ) {
-      return;
+      throw new Error('Invalid extrusion direction or lengths');
     }
 
     let lengthFwd = LengthFwd;
@@ -66,7 +66,7 @@ export function _Extrude(
       !Number.isFinite(totalLength) ||
       Math.abs(totalLength) < PRECISION_CONFUSION
     ) {
-      return;
+      throw new Error('The total extrusion length must not be 0');
     }
 
     const directionScale = (Reversed ? -1 : 1) / directionLength;
